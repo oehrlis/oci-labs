@@ -12,7 +12,10 @@ versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   prerequisites (19.18 floor, parameters, TCPS, outbound key fetch), Entra app registrations and mapping, client
   matrix, limits (no SYS privileges, groups only via App Roles, audit identity open), comparison with Kerberos +
   CMU, lab plan on seclab db26 with effort estimate, test-tenant guide (licence matrix Free/P1/P2, ways to a lab
-  tenant, premium time window, custom domain). Research status 2026-11-30, every statement sourced
+  tenant, premium time window, custom domain). Research status 2026-11-30, every statement sourced. Lab result
+  2026-11-30 on oradba-labs seclab db26 (26ai Free 23.26.3): browser login with MFA via SQLcl 26.3, exclusive
+  and shared mapping, global role; Unified Audit `EXTERNAL_USERID` = Entra object ID (not the UPN),
+  `GLOBAL_USERID` empty, `APPLICATION_ID` missing in 23.26.3
 - **tasks/open-work.md**: the one checkbox file of the repo, replaces `tasks/todo.md`. Holds what is still open
   from the removed state and plan files, checked against the code on 2026-11-23, plus the review-register findings
   worth scheduling

@@ -48,9 +48,11 @@ CHANGELOG.
 
 ## Entra ID OAuth lab (docs/runbook-entra-oauth.md)
 
-- [ ] Lab-Durchstich auf oradba-labs seclab db26: TCPS ueber `setup/`-Hooks, Parameter, Mapping, Browser-Login
-  per VS Code/SQLcl, Audit-Werte. Entra-Seite steht seit 2026-11-30 (Lab-Tenant, DB- und Client-App, zwei Testuser,
-  IDs in 1Password `secrets`, Tag `EntraID`) [P2]
+- [ ] Grenztests im Entra-Lab (seclab db26): Sitzung nach Token-Ablauf, connected-user DB-Link db26 -> db19,
+  Scheduler-Job eines globalen Users, Proxy-Authentifizierung - Ergebnisse in `docs/runbook-entra-oauth.md` [P2]
+- [ ] Entra-Lab auf 19c (seclab db19 19.27): TCPS, Parameter, Mapping, Audit-Werte gegen 26ai vergleichen [P2]
+- [ ] Entra ID P2-Testversion aktivieren und Gruppen-Zuweisung auf App Role plus Conditional Access (MFA nur fuer
+  die DB-App) testen - erst wenn die Tests geplant sind, die Testversion laeuft 30 Tage [P3]
 - [ ] Entra-Lab-Setup als idempotentes Skript (`scripts/entra_lab_setup.sh`, `--dry-run`/`--delete`/`--yes`):
   DB-App mit Scope und App Roles, Client-App mit Consent, Testuser mit Passwort per stdin nach 1Password, Gruppe;
   Vorlage ist das einmalige Setup vom 2026-11-30 (Variante a). Erst nach dem Durchstich bauen [P3]
@@ -62,6 +64,8 @@ CHANGELOG.
 
 ## Elsewhere (not in this repo)
 
+- Entra ID OAuth: Wissen nach delphi-oradba erfassen (`/kb-capture` aus `docs/runbook-entra-oauth.md`) und
+  Blogposts in knowledge - Entra-ID-Setup fuer Oracle, Lab-Test mit Audit-Werten; Tasks im PKM (`today.md`)
 - Lab-Architektur M4 (KW50, Ansible nach oradba-ansible, E7 Umbenennung) und M5 (KW51, OCI-Runner):
   `~/notes/areas/oci-labs.md`. Termin-Widerspruch: cpu-patch-tests L6 (gleicher Umzug) due 2026-12-18
 - oradba-ansible: Lab-Vorlagen dbca.rsp, tnsnames.ora, listener.ora mit den oradba-Templates zusammenfuehren
