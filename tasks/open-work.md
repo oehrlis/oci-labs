@@ -53,6 +53,10 @@ CHANGELOG.
 - [ ] Entra-Lab auf 19c (seclab db19 19.27): TCPS, Parameter, Mapping, Audit-Werte gegen 26ai vergleichen [P2]
 - [ ] Entra ID P2-Testversion aktivieren und Gruppen-Zuweisung auf App Role plus Conditional Access (MFA nur fuer
   die DB-App) testen - erst wenn die Tests geplant sind, die Testversion laeuft 30 Tage [P3]
+- [ ] OCI-IAM-Vortest: Identity Domain im eigenen OCI-Tenant, DB-App in OCI IAM, 26ai mit
+  `IDENTITY_PROVIDER_TYPE=OCI_IAM` und `IDENTITY_PROVIDER_OAUTH_CONFIG` (ab 23.26.2), Login per SQLcl `jdbc-oci`;
+  danach SAML-Foederation eines externen IdP (z.B. Entra-Lab-Tenant als Stellvertreter fuer Ping). Offen klaeren:
+  IAM auf ExaDB-D mit Data Guard, Lizenz/Limits der Identity Domain, Browser-Login der Clients [P1] (due: 2026-12-11)
 - [ ] Entra-Lab-Setup als idempotentes Skript (`scripts/entra_lab_setup.sh`, `--dry-run`/`--delete`/`--yes`):
   DB-App mit Scope und App Roles, Client-App mit Consent, Testuser mit Passwort per stdin nach 1Password, Gruppe;
   Vorlage ist das einmalige Setup vom 2026-11-30 (Variante a). Erst nach dem Durchstich bauen [P3]
