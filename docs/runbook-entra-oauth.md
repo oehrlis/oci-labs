@@ -34,12 +34,12 @@ Abbreviations for the sources used most often:
 
 ### Release
 
-| Item | 19c | 26ai |
-| --- | --- | --- |
-| Server minimum | 19.18 per S19/S26 intro; 19.16 per [Reference][refrn19-type] and [New Features][nfcoa26] | all releases |
-| 21c | not supported | - |
-| Token v1 / v2 | both documented in [S19 configuration][s19-config] | both; v2 listed as 26ai feature in [New Features][nfcoa26] |
-| Client fetches the token itself | no (19c client: file or API) | OCI-C/Instant Client 23.4+ ([DR26][dr26]) |
+| Item                            | 19c                                                                                      | 26ai                                                       |
+| ------------------------------- | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Server minimum                  | 19.18 per S19/S26 intro; 19.16 per [Reference][refrn19-type] and [New Features][nfcoa26] | all releases                                               |
+| 21c                             | not supported                                                                            | -                                                          |
+| Token v1 / v2                   | both documented in [S19 configuration][s19-config]                                       | both; v2 listed as 26ai feature in [New Features][nfcoa26] |
+| Client fetches the token itself | no (19c client: file or API)                                                             | OCI-C/Instant Client 23.4+ ([DR26][dr26])                  |
 
 The 19.16/19.18 contradiction is in Oracle's own documentation. **Recommendation:** treat 19.18 as the
 supported floor and run the current RU. Oracle states that some features "will only exist in 26ai and will
@@ -129,15 +129,69 @@ Source: [mapping 26ai][s26-mapping].
 
 ### Test tenant
 
-- **New tenant from an existing one** (Entra admin center, Manage tenants, Create): only from a **paid**
-  tenant; free and trial tenants cannot create more ([create tenant][ms-new-tenant]).
-- **M365 Developer Program:** E5 sandbox with P1, 90 days, limited to Visual Studio Pro/Enterprise,
-  partner programmes (ISV Success, MAICPP) and Premier/Unified Support; MCA billing account with an active
-  Azure subscription required ([developer program FAQ][ms-devprog]).
-- **Azure free account:** produces a Free tenant.
-- **Entra ID Free is enough** for app registration, App Roles and direct user assignment
-  ([App Roles][ms-approles]) - exclusive mapping, shared mapping with directly assigned users and the
-  client-credential flow can be tested. Group-based shared mapping and Conditional Access need P1.
+Never test in a corporate or production tenant: a misscoped Conditional Access policy locks out mail and every
+other app of that tenant. A dedicated lab tenant costs nothing beyond an optional licence.
+
+#### What each licence tests
+
+<!-- markdownlint-disable MD013 MD060 -->
+| Test | Free | P1 | P2 |
+| --- | --- | --- | --- |
+| App registrations, App Roles, users assigned directly to an App Role | yes | yes | yes |
+| Exclusive and shared mapping, global roles | yes | yes | yes |
+| Service principal (client credentials, batch) | yes | yes | yes |
+| MFA via security defaults (tenant-wide, not per app) | yes | yes | yes |
+| Group assigned to an App Role (Joiner/Leaver via groups) | no | yes | yes |
+| Conditional Access (MFA for the DB app only, compliant devices) | no | yes | yes |
+| Risk-based policies (sign-in and user risk) | no | no | yes |
+| Managed identity | needs an Azure VM, i.e. an Azure subscription | | |
+<!-- markdownlint-restore -->
+
+Sources: [App Roles][ms-approles], [assign users and groups][ms-assign], [Conditional Access][ms-ca].
+
+#### How to get a lab tenant
+
+1. **Is there a paid business tenant (M365 Business, Azure Pay-As-You-Go)?** Create a separate workforce
+   tenant from it: Entra admin center, Manage tenants, Create. Only possible from a paid tenant; free and trial
+   tenants cannot create more ([create tenant][ms-new-tenant]). The new tenant starts on Entra ID Free.
+2. **Only a personal Microsoft account (M365 Personal/Family)?** It has no manageable tenant and cannot
+   create one. Two ways, both need a credit card:
+   - **M365 Business Premium trial (recommended):** sign up with a new work account
+     (`admin@<name>.onmicrosoft.com`), so the admin is a cloud account from the start. One month, includes
+     Entra ID P1 ([licensing][ms-licensing], [Business Premium][ms-bp]). Turn off recurring billing in the
+     admin center on day one, otherwise the trial converts to a paid plan ([M365 business FAQ][ms-bfaq]).
+   - **Azure free account** (offer `MS-AZR-0044P`, fallback Pay-As-You-Go `MS-AZR-0003P`): creates a Free
+     tenant plus an Azure subscription, the only way to test managed identity. The portal button sometimes
+     loops back to the portal; open `https://signup.azure.com/signup?offer=MS-AZR-0044P` directly in a
+     private window. Then create a cloud-only Global Administrator and work with that account.
+3. **M365 Developer Program:** E5 sandbox with P1, 90 days, limited to Visual Studio Pro/Enterprise,
+   partner programmes (ISV Success, MAICPP) and Premier/Unified Support; MCA billing account with an active
+   Azure subscription required ([developer program FAQ][ms-devprog]). More effort than 2, no extra coverage.
+
+#### Premium time window
+
+- **Business Premium trial:** one month of P1 from sign-up, not from the first test - create the tenant only
+  when the lab days are planned.
+- **Entra ID P2 trial:** 30 days, once per tenant, activated under Licenses, Get a free trial
+  ([get started][ms-premium]). Activate it with a cloud-only admin, not with a personal Microsoft account
+  (community reports, [Q&A][ms-qa-p2]). **Assumption:** it can follow the Business Premium trial in the same
+  tenant - up to two months of premium in total.
+- **After the trials** the tenant stays on Entra ID Free: users, groups, app registrations and direct App Role
+  assignments remain. **Assumption:** existing Conditional Access policies stay but can no longer be edited.
+- **Ad hoc for one month:** buy Entra ID P1 in the admin center with a **monthly** term - cancelable without
+  penalty; an annual term billed monthly keeps charging until the term ends
+  ([licensing FAQ][ms-licfaq], [cancel subscription][ms-cancel]). License only the admin and the test users.
+  **Assumption:** the monthly term costs somewhat more than the annual price (community report); check the
+  price in the admin center.
+
+#### Custom domain
+
+An own domain (e.g. `example.ch`) can be added as custom domain with a DNS TXT record, free on every tier
+([add custom domain][ms-domain]); test users then log on with `user@example.ch`, as UPN = mail address in
+most companies. Stop the M365 domain wizard after the TXT step ("I'll manage my own DNS records"): it
+otherwise proposes MX, Autodiscover and SPF records that would move the domain's mail to Microsoft. A domain
+can be verified in one tenant only; an unmanaged tenant created by an earlier self-service sign-up is taken
+over by verifying the domain ([admin takeover][ms-takeover]).
 
 ---
 
@@ -146,20 +200,20 @@ Source: [mapping 26ai][s26-mapping].
 Status 2026-11-30. "Fetches token" = the client opens the browser or device-code flow itself.
 
 <!-- markdownlint-disable MD013 MD060 -->
-| Client | Support | Minimum | Flows | Restrictions | Source |
-| --- | --- | --- | --- | --- | --- |
-| SQL*Plus / Instant Client / OCI-C | yes | token file/API: 19.16+ (not 21c); fetches token: 23.4+ | `TOKEN_AUTH=AZURE_INTERACTIVE`, `AZURE_DEVICE_CODE`, `OAUTH` (file); 26ai: `AZURE_SERVICE_PRINCIPAL` with wallet | Windows and Linux only (no macOS); TCPS | [DR26][dr26], [OCI client credential][lnoci26] |
-| SQLcl | yes, via JDBC + Azure SDK | `sdk install jdbc-azure` documented in 25.1 | **Assumption:** as JDBC thin | no SQLcl page documents `TOKEN_AUTH` | [SQLcl sdk][sqlcl-sdk] |
-| SQL Developer (desktop) | not officially | - | only an A-Team workaround with self-built provider JARs | MOS 3010989.1: ORA-01017 with 23.1.1+ and tokens | [A-Team][ateam-sqldev], [MOS 3010989.1][mos-3010989] |
-| SQL Developer for VS Code | yes | 25.4 | `AZURE_INTERACTIVE` via TNS entry | `sdk install jdbc-azure` in the SQLcl terminal, restart VS Code; TCPS | [VS Code connect][vscode] |
-| JDBC thin (ojdbc) | yes | 19.16+, 21.7/21.8+, 26ai | token file, `accessToken`, `setTokenSupplier`; 26ai driver: interactive, device code, client credentials, managed identity, OBO, ROPC | token file: one JWT on one line | [JDBC 26ai][jjdbc26] |
-| ojdbc-provider-azure | yes | ojdbc 23.7+ | service-principal, managed-identity, password, device-code, interactive, auto-detect | refreshes the token 1 min before expiry | [README][ojdbc-azure] |
-| ODP.NET managed/core | yes | 19.16+ / 21.7+; package `Oracle.ManagedDataAccess.Azure` | `AzureInteractive`, `AzureDeviceCode`, `AzureServicePrincipal`, `AzureManagedIdentity`, `AzureDefault`, `OAuth` | not in ODP.NET unmanaged; user ID `/` | [TokenAuthentication][odpnet] |
-| python-oracledb | yes (thin + thick) | `access_token` 1.1; `azure_tokens` plugin 3.0; managed identity 26.2 | service principal, managed identity, token file | no interactive flow; thick needs client 19.15+/21.7+ | [authentication methods][pyora] |
-| node-oracledb | yes | `accessToken` 6.3; plugin 6.8; managed identity 26.1 | service principal, managed identity, token file | `externalAuth: true`, TCPS | [authentication methods][nodeora] |
-| Toad for Oracle | not documented | - | - | Quest documents OAuth only for Databricks | [Quest KB][toad] |
-| RMAN | no | - | - | needs SYS privileges, which Entra users cannot have | [S26 intro][s26-intro] |
-| Data Pump | not documented | - | **Assumption:** `/@alias` with `TOKEN_AUTH=OAUTH` as a mapped user | untested | - |
+| Client                            | Support                   | Minimum                                                              | Flows                                                                                                                                 | Restrictions                                                          | Source                                               |
+| --------------------------------- | ------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ---------------------------------------------------- |
+| SQL*Plus / Instant Client / OCI-C | yes                       | token file/API: 19.16+ (not 21c); fetches token: 23.4+               | `TOKEN_AUTH=AZURE_INTERACTIVE`, `AZURE_DEVICE_CODE`, `OAUTH` (file); 26ai: `AZURE_SERVICE_PRINCIPAL` with wallet                      | Windows and Linux only (no macOS); TCPS                               | [DR26][dr26], [OCI client credential][lnoci26]       |
+| SQLcl                             | yes, via JDBC + Azure SDK | `sdk install jdbc-azure` documented in 25.1                          | **Assumption:** as JDBC thin                                                                                                          | no SQLcl page documents `TOKEN_AUTH`                                  | [SQLcl sdk][sqlcl-sdk]                               |
+| SQL Developer (desktop)           | not officially            | -                                                                    | only an A-Team workaround with self-built provider JARs                                                                               | MOS 3010989.1: ORA-01017 with 23.1.1+ and tokens                      | [A-Team][ateam-sqldev], [MOS 3010989.1][mos-3010989] |
+| SQL Developer for VS Code         | yes                       | 25.4                                                                 | `AZURE_INTERACTIVE` via TNS entry                                                                                                     | `sdk install jdbc-azure` in the SQLcl terminal, restart VS Code; TCPS | [VS Code connect][vscode]                            |
+| JDBC thin (ojdbc)                 | yes                       | 19.16+, 21.7/21.8+, 26ai                                             | token file, `accessToken`, `setTokenSupplier`; 26ai driver: interactive, device code, client credentials, managed identity, OBO, ROPC | token file: one JWT on one line                                       | [JDBC 26ai][jjdbc26]                                 |
+| ojdbc-provider-azure              | yes                       | ojdbc 23.7+                                                          | service-principal, managed-identity, password, device-code, interactive, auto-detect                                                  | refreshes the token 1 min before expiry                               | [README][ojdbc-azure]                                |
+| ODP.NET managed/core              | yes                       | 19.16+ / 21.7+; package `Oracle.ManagedDataAccess.Azure`             | `AzureInteractive`, `AzureDeviceCode`, `AzureServicePrincipal`, `AzureManagedIdentity`, `AzureDefault`, `OAuth`                       | not in ODP.NET unmanaged; user ID `/`                                 | [TokenAuthentication][odpnet]                        |
+| python-oracledb                   | yes (thin + thick)        | `access_token` 1.1; `azure_tokens` plugin 3.0; managed identity 26.2 | service principal, managed identity, token file                                                                                       | no interactive flow; thick needs client 19.15+/21.7+                  | [authentication methods][pyora]                      |
+| node-oracledb                     | yes                       | `accessToken` 6.3; plugin 6.8; managed identity 26.1                 | service principal, managed identity, token file                                                                                       | `externalAuth: true`, TCPS                                            | [authentication methods][nodeora]                    |
+| Toad for Oracle                   | not documented            | -                                                                    | -                                                                                                                                     | Quest documents OAuth only for Databricks                             | [Quest KB][toad]                                     |
+| RMAN                              | no                        | -                                                                    | -                                                                                                                                     | needs SYS privileges, which Entra users cannot have                   | [S26 intro][s26-intro]                               |
+| Data Pump                         | not documented            | -                                                                    | **Assumption:** `/@alias` with `TOKEN_AUTH=OAUTH` as a mapped user                                                                    | untested                                                              | -                                                    |
 <!-- markdownlint-restore -->
 
 ### Configuration keys
@@ -246,18 +300,18 @@ chmod 700 ~/.oracle/token && chmod 600 ~/.oracle/token/token
 Lab basis for the fallback: [runbook-ad-cmu-lab.md](runbook-ad-cmu-lab.md).
 
 <!-- markdownlint-disable MD013 MD060 -->
-| Aspect | Entra ID OAuth2 | Kerberos + CMU |
-| --- | --- | --- |
-| Directory | Entra ID (cloud) | on-prem Active Directory, since 18.1 ([CMU intro][cmu-intro]) |
-| SSO | browser/device code; seamless only with 23ai+/26ai clients or JDBC/ODP.NET | Windows domain logon, `SQLNET.KERBEROS5_CC_NAME=OSMSFT://` ([Kerberos][krb-enable]) |
-| MFA | yes, Entra Conditional Access (P1) | not by itself; native DB MFA separately |
-| Administrative users | no | yes, exclusive mapping ([CMU intro][cmu-intro]) |
-| Groups | via App Roles only, group assignment P1 | AD groups directly on shared schema and global roles |
-| DB links | not documented, current-user very likely not | fixed and connected user yes, current user no ([CMU intro][cmu-intro]); Kerberos links need delegation, Credential Guard blocks TGT forwarding, 19.30 adds constrained delegation ([Kerberos DB links][krb-dblink]) |
-| Infrastructure | outbound HTTPS from DB, TCPS listener + certificates, app registrations | AD service account, keytab per DB, krb5.conf, for password logon a password filter on every DC ([CMU config][cmu-config]) |
-| Operational risk | Entra outage stops new logons; key rotation handled by Entra | keytab/SPN maintenance, DC reachability, clock skew; password filter on DCs |
-| Client coverage | uneven (see matrix), macOS only via Java/thin | broad: every OCI/JDBC client with Kerberos |
-| Audit identity | `EXTERNAL_USERID` - exact value open | Kerberos principal / AD DN (**Assumption**, test as well) |
+| Aspect               | Entra ID OAuth2                                                            | Kerberos + CMU                                                                                                                                                                                                      |
+| -------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Directory            | Entra ID (cloud)                                                           | on-prem Active Directory, since 18.1 ([CMU intro][cmu-intro])                                                                                                                                                       |
+| SSO                  | browser/device code; seamless only with 23ai+/26ai clients or JDBC/ODP.NET | Windows domain logon, `SQLNET.KERBEROS5_CC_NAME=OSMSFT://` ([Kerberos][krb-enable])                                                                                                                                 |
+| MFA                  | yes, Entra Conditional Access (P1)                                         | not by itself; native DB MFA separately                                                                                                                                                                             |
+| Administrative users | no                                                                         | yes, exclusive mapping ([CMU intro][cmu-intro])                                                                                                                                                                     |
+| Groups               | via App Roles only, group assignment P1                                    | AD groups directly on shared schema and global roles                                                                                                                                                                |
+| DB links             | not documented, current-user very likely not                               | fixed and connected user yes, current user no ([CMU intro][cmu-intro]); Kerberos links need delegation, Credential Guard blocks TGT forwarding, 19.30 adds constrained delegation ([Kerberos DB links][krb-dblink]) |
+| Infrastructure       | outbound HTTPS from DB, TCPS listener + certificates, app registrations    | AD service account, keytab per DB, krb5.conf, for password logon a password filter on every DC ([CMU config][cmu-config])                                                                                           |
+| Operational risk     | Entra outage stops new logons; key rotation handled by Entra               | keytab/SPN maintenance, DC reachability, clock skew; password filter on DCs                                                                                                                                         |
+| Client coverage      | uneven (see matrix), macOS only via Java/thin                              | broad: every OCI/JDBC client with Kerberos                                                                                                                                                                          |
+| Audit identity       | `EXTERNAL_USERID` - exact value open                                       | Kerberos principal / AD DN (**Assumption**, test as well)                                                                                                                                                           |
 <!-- markdownlint-restore -->
 
 **Rule of thumb:** Entra OAuth fits when the users are cloud identities, MFA via Conditional Access is
@@ -306,15 +360,15 @@ one audit record that shows the identity.
 Estimates, based on the documented steps; not yet measured.
 
 <!-- markdownlint-disable MD013 MD060 -->
-| Work package | Lab (own tenant) | Customer PoC Q1 |
-| --- | --- | --- |
-| Entra app registrations, App Roles, test users | 0.5 d | 0.5-1 d (customer Entra admins, approvals) |
-| TCPS listener, certificates | 0.5 d | 0.5-1 d (customer PKI) |
-| Outbound 443 / proxy, parameters, mapping | 0.5 d | 0.5-1 d (firewall change) |
-| One client with browser login | 0.5 d | 0.5 d per client type |
-| Audit and limits tests (expiry, DB link, scheduler, proxy) | 1 d | 1 d |
-| Documentation, result | 0.5 d | 1 d |
-| **Total** | **3-3.5 d** | **4-6 d** plus customer lead times |
+| Work package                                               | Lab (own tenant) | Customer PoC Q1                            |
+| ---------------------------------------------------------- | ---------------- | ------------------------------------------ |
+| Entra app registrations, App Roles, test users             | 0.5 d            | 0.5-1 d (customer Entra admins, approvals) |
+| TCPS listener, certificates                                | 0.5 d            | 0.5-1 d (customer PKI)                     |
+| Outbound 443 / proxy, parameters, mapping                  | 0.5 d            | 0.5-1 d (firewall change)                  |
+| One client with browser login                              | 0.5 d            | 0.5 d per client type                      |
+| Audit and limits tests (expiry, DB link, scheduler, proxy) | 1 d              | 1 d                                        |
+| Documentation, result                                      | 0.5 d            | 1 d                                        |
+| **Total**                                                  | **3-3.5 d**      | **4-6 d** plus customer lead times         |
 <!-- markdownlint-restore -->
 
 ---
@@ -368,6 +422,15 @@ Estimates, based on the documented steps; not yet measured.
 [ms-ca]: https://learn.microsoft.com/en-us/entra/identity/conditional-access/overview
 [ms-new-tenant]: https://learn.microsoft.com/en-us/entra/fundamentals/create-new-tenant
 [ms-devprog]: https://learn.microsoft.com/en-us/office/developer-program/microsoft-365-developer-program-faq
+[ms-licensing]: https://learn.microsoft.com/en-us/entra/fundamentals/licensing
+[ms-bp]: https://learn.microsoft.com/en-us/microsoft-365/admin/security-and-compliance/m365b-security-overview
+[ms-bfaq]: https://www.microsoft.com/en-us/microsoft-365/business/microsoft-365-frequently-asked-questions
+[ms-premium]: https://learn.microsoft.com/en-us/entra/fundamentals/get-started-premium
+[ms-qa-p2]: https://learn.microsoft.com/en-us/answers/questions/1660363/how-do-i-activate-a-free-entra-id-p2-on-my-trial-s
+[ms-licfaq]: https://www.microsoft.com/licensing/faqs/5
+[ms-cancel]: https://learn.microsoft.com/en-us/microsoft-365/commerce/subscriptions/cancel-your-subscription
+[ms-domain]: https://learn.microsoft.com/en-us/entra/fundamentals/add-custom-domain
+[ms-takeover]: https://learn.microsoft.com/en-us/entra/identity/users/domains-admin-takeover
 
 Not fetchable during research (403/login): blogs.oracle.com, ateam-oracle.com, MOS notes - cited by title
 from search results only.
