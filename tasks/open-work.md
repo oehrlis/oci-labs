@@ -46,6 +46,15 @@ CHANGELOG.
 - [ ] CMU/Kerberos auf dem DB-Server nachholen (krb5.conf, sqlnet.ora, keytab),
   ad-lab-Skripte auf `oradba.ch` pruefen [P3]
 
+## Entra ID OAuth lab (docs/runbook-entra-oauth.md)
+
+- [ ] Lab-Durchstich auf oradba-labs seclab db26: TCPS ueber `setup/`-Hooks, Parameter, Mapping, Browser-Login
+  per VS Code/SQLcl, Audit-Werte. Entra-Seite steht seit 2026-11-30 (Lab-Tenant, DB- und Client-App, zwei Testuser,
+  IDs in 1Password `secrets`, Tag `EntraID`) [P2]
+- [ ] Entra-Lab-Setup als idempotentes Skript (`scripts/entra_lab_setup.sh`, `--dry-run`/`--delete`/`--yes`):
+  DB-App mit Scope und App Roles, Client-App mit Consent, Testuser mit Passwort per stdin nach 1Password, Gruppe;
+  Vorlage ist das einmalige Setup vom 2026-11-30 (Variante a). Erst nach dem Durchstich bauen [P3]
+
 ## Planned, not decided
 
 - Security Central Lab (Nachfolger AVDF) als eigener Stack: Brief `tasks/plan-dbsec-central.md`, Idee in
