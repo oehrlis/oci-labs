@@ -25,8 +25,11 @@ Abbreviations for the sources used most often:
 - **Hard limits:** no administrative privileges (SYSDBA and the other SYS privileges), Entra groups only via
   App Roles (group assignment needs Entra ID P1), TCPS and DN matching mandatory, the database needs outbound
   HTTPS to the Entra key endpoint.
-- **Open, verify in the lab:** exact identity values in the Unified Audit trail, session behaviour after the
-  token expires, how long the database caches the public keys, DB links, scheduler jobs owned by global users.
+- **Lab-verified 2026-11-30** (26ai Free 23.26.3, SQLcl 26.3 on macOS, own Entra tenant): browser login with
+  MFA, exclusive and shared mapping, global role from an App Role. The Unified Audit trail records the **Entra
+  object ID** in `EXTERNAL_USERID`, not the UPN - see "Lab result".
+- **Still open:** session behaviour after the token expires, how long the database caches the public keys, DB
+  links, scheduler jobs owned by global users, group assignment and Conditional Access (need P1).
 
 ---
 
@@ -119,7 +122,8 @@ Source: [mapping 26ai][s26-mapping].
   service principals can only be mapped via App Roles; global roles only from App Roles ([S19 intro][s19-intro]).
 - **Group assignment to App Roles needs Entra ID P1/P2**, nested groups are not supported
   ([Microsoft: assign users and groups][ms-assign]).
-- **Assumption:** `AZURE_USER` matches the UPN (because `upn` is required for v2). Not documented.
+- `AZURE_USER` matches the UPN - lab-verified with v1 tokens (`AZURE_USER=<upn>` logs on to the exclusive
+  schema). Not stated in the documentation.
 
 ### MFA and Conditional Access
 
@@ -203,7 +207,7 @@ Status 2026-11-30. "Fetches token" = the client opens the browser or device-code
 | Client                            | Support                   | Minimum                                                              | Flows                                                                                                                                 | Restrictions                                                          | Source                                               |
 | --------------------------------- | ------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ---------------------------------------------------- |
 | SQL*Plus / Instant Client / OCI-C | yes                       | token file/API: 19.16+ (not 21c); fetches token: 23.4+               | `TOKEN_AUTH=AZURE_INTERACTIVE`, `AZURE_DEVICE_CODE`, `OAUTH` (file); 26ai: `AZURE_SERVICE_PRINCIPAL` with wallet                      | Windows and Linux only (no macOS); TCPS                               | [DR26][dr26], [OCI client credential][lnoci26]       |
-| SQLcl                             | yes, via JDBC + Azure SDK | `sdk install jdbc-azure` documented in 25.1                          | **Assumption:** as JDBC thin                                                                                                          | no SQLcl page documents `TOKEN_AUTH`                                  | [SQLcl sdk][sqlcl-sdk]                               |
+| SQLcl                             | yes, via JDBC + Azure SDK | `sdk install jdbc-azure` documented in 25.1; lab-verified 26.3       | `AZURE_INTERACTIVE` (browser + MFA) lab-verified on macOS; **Assumption:** other flows as JDBC thin                                  | no SQLcl page documents `TOKEN_AUTH`                                  | [SQLcl sdk][sqlcl-sdk], lab 2026-11-30               |
 | SQL Developer (desktop)           | not officially            | -                                                                    | only an A-Team workaround with self-built provider JARs                                                                               | MOS 3010989.1: ORA-01017 with 23.1.1+ and tokens                      | [A-Team][ateam-sqldev], [MOS 3010989.1][mos-3010989] |
 | SQL Developer for VS Code         | yes                       | 25.4                                                                 | `AZURE_INTERACTIVE` via TNS entry                                                                                                     | `sdk install jdbc-azure` in the SQLcl terminal, restart VS Code; TCPS | [VS Code connect][vscode]                            |
 | JDBC thin (ojdbc)                 | yes                       | 19.16+, 21.7/21.8+, 26ai                                             | token file, `accessToken`, `setTokenSupplier`; 26ai driver: interactive, device code, client credentials, managed identity, OBO, ROPC | token file: one JWT on one line                                       | [JDBC 26ai][jjdbc26]                                 |
@@ -281,10 +285,29 @@ chmod 700 ~/.oracle/token && chmod 600 ~/.oracle/token/token
 - `UNIFIED_AUDIT_TRAIL`: `DBUSERNAME` = database user (for shared mapping the shared schema),
   `EXTERNAL_USERID` = external user name for network/external authentication, `APPLICATION_ID` = ID of the
   application in the IAM system "such as MSEI" ([UNIFIED_AUDIT_TRAIL 26ai][refrn26-uat]).
-- **Not documented:** the exact Entra values in `EXTERNAL_USERID`, `AUTHENTICATED_IDENTITY`,
-  `ENTERPRISE_IDENTITY`. **Assumption** by analogy with OCI IAM (19c: `EXTERNAL_USERID` = OCID,
-  [UNIFIED_AUDIT_TRAIL 19c][refrn19-uat]): UPN or object ID. Critical for shared mapping, where
-  `DBUSERNAME` does not identify the person - lab test priority 1.
+- **Lab-verified values** (26ai Free 23.26.3, v1 access token, 2026-11-30):
+
+<!-- markdownlint-disable MD013 MD060 -->
+| Where | Exclusive (`AZURE_USER=`) | Shared (`AZURE_ROLE=`) |
+| --- | --- | --- |
+| `SESSION_USER` | exclusive schema | shared schema |
+| `AUTHENTICATION_METHOD` | `TOKEN_GLOBAL` | `TOKEN_GLOBAL` |
+| `AUTHENTICATED_IDENTITY` | UPN | UPN |
+| `ENTERPRISE_IDENTITY` | Entra object ID of the user | Entra object ID of the user |
+| `IDENTIFICATION_TYPE` | `GLOBAL EXCLUSIVE` | `GLOBAL SHARED` |
+| UAT `DBUSERNAME` | exclusive schema | shared schema - not the person |
+| UAT `EXTERNAL_USERID` | Entra object ID | Entra object ID |
+| UAT `GLOBAL_USERID` | empty | empty |
+| UAT `AUTHENTICATION_TYPE` | `(TYPE=(NETWORK SERVICE));(CLIENT ADDRESS=((PROTOCOL=tcps)...` | same |
+<!-- markdownlint-restore -->
+
+- **Consequence:** the person is identifiable in the audit trail, but only as object ID - audit reports and
+  SIEM need a lookup object ID to UPN (Microsoft Graph, IAM system). The UPN is visible at runtime in
+  `SYS_CONTEXT('USERENV','AUTHENTICATED_IDENTITY')`.
+- `APPLICATION_ID` does **not exist** in `UNIFIED_AUDIT_TRAIL` of 23.26.3 (ORA-00904), although the 26ai
+  Reference lists it - a later RU, **Assumption**.
+- 19c not yet measured. **Assumption:** same values, by analogy with OCI IAM on 19c, where `EXTERNAL_USERID`
+  carries the OCID ([UNIFIED_AUDIT_TRAIL 19c][refrn19-uat]).
 
 ### Known issues
 
@@ -354,6 +377,32 @@ one audit record that shows the identity.
    `CLIENT_ID`, `AZURE_DB_APP_ID_URI`; plus the token-file path with `az account get-access-token`.
 8. **Limits tests:** session after token expiry (short token lifetime policy or wait > 90 min), proxy
    authentication, connected-user DB link db26 to db19, scheduler job owned by a global user.
+
+### Lab result 2026-11-30
+
+Steps 1-7 done in about half a day (estimate: 2.5 d for the same scope). Implementation in oradba-labs: seclab
+README "Optional: TCPS and Microsoft Entra ID token logon".
+
+- **Tenant:** own lab tenant (Azure free account, own domain as custom domain, Entra ID Free). DB app with
+  Application ID URI `https://<own-domain>/<app-id>` (verified custom domain works as URI), scope, App Roles
+  `DB_SHARED` / `DB_READ`, optional claim `upn`, v1 tokens; public client app with admin consent; two test
+  users, roles assigned directly.
+- **TCPS:** the image's own `configTcps.sh` (self-signed `CN=localhost`, port 2484). It rebuilds wallet and
+  certificate on every call - the lab hook calls it only while no wallet exists, so clients keep trusting the
+  certificate across restarts (verified after a container recreate: same SHA256 fingerprint). The generated
+  client `sqlnet.ora` uses `DIRECTORY = ./` (ORA-28759 when not run from the wallet directory).
+- **Outbound:** the container reached the Entra key endpoint without proxy (HTTP 200); no database wallet for
+  the outbound call was needed - confirms the system trust store.
+- **Database:** parameters in the PDB, `LUKE` (`AZURE_USER=`), `EMPIRE` (`AZURE_ROLE=DB_SHARED`), role
+  `EMPIRE_READ` (`AZURE_ROLE=DB_READ`), LOGON audit policy. `NOAUDIT POLICY` must repeat the `BY <user>` clause
+  (ORA-46361 otherwise). 26ai also has a parameter `IDENTITY_PROVIDER_OAUTH_CONFIG` (empty, not needed).
+- **Clients:** SQLcl 26.3 on macOS after `sdk install jdbc-azure` (ojdbc-provider-azure 1.1.0), TNS alias with
+  `TOKEN_AUTH=AZURE_INTERACTIVE` - browser login with MFA works; `AZURE_DEVICE_CODE` with SQL*Plus 23.26 inside
+  the container as well. Redirect URI `http://localhost` covers the default `http://localhost:8400`.
+- **Mapping:** exclusive and shared both work; the global role arrives as session role. Audit values: see
+  "Unified Audit and session context".
+- **Not yet tested:** token expiry in an open session, DB links, scheduler, proxy authentication, group
+  assignment and Conditional Access (P1 trial), 19c (seclab db19).
 
 ### Effort estimate
 
