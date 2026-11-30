@@ -1,0 +1,373 @@
+# Runbook: Oracle Database Authentication with Microsoft Entra ID (OAuth2)
+
+Feasibility, effort and limits of logging on to Oracle Database 19c and 26ai with a Microsoft Entra ID
+(formerly Azure AD) OAuth2 access token, plus a lab plan for a minimal end-to-end test. Research status
+2026-11-30. Every statement carries a source; anything not documented is marked **Assumption** and belongs
+on the lab test list.
+
+Abbreviations for the sources used most often:
+
+- **S19** - [19c Security Guide, Entra ID chapter][s19-intro]
+- **S26** - [26ai Security Guide, Entra ID chapter][s26-intro]
+- **DR26** - [26ai: enabling clients to retrieve Entra ID tokens directly][dr26]
+
+---
+
+## Summary
+
+- **Feasible on 19c and 26ai.** Server floor: 19.18 per the Security Guide (the Reference says 19.16), no
+  21c. The database only validates the token. MFA and Conditional Access apply at Entra when the token is
+  issued.
+- **Interactive SSO (browser login) depends on the client, not on the database.** Clients that fetch a token
+  themselves: OCI/Instant Client from 23.4 (Windows/Linux only), JDBC thin with the Azure provider, ODP.NET
+  managed/core, SQL Developer for VS Code from 25.4. A 19c client only reads a token from a file or gets it
+  via the API.
+- **Hard limits:** no administrative privileges (SYSDBA and the other SYS privileges), Entra groups only via
+  App Roles (group assignment needs Entra ID P1), TCPS and DN matching mandatory, the database needs outbound
+  HTTPS to the Entra key endpoint.
+- **Open, verify in the lab:** exact identity values in the Unified Audit trail, session behaviour after the
+  token expires, how long the database caches the public keys, DB links, scheduler jobs owned by global users.
+
+---
+
+## Database prerequisites
+
+### Release
+
+| Item | 19c | 26ai |
+| --- | --- | --- |
+| Server minimum | 19.18 per S19/S26 intro; 19.16 per [Reference][refrn19-type] and [New Features][nfcoa26] | all releases |
+| 21c | not supported | - |
+| Token v1 / v2 | both documented in [S19 configuration][s19-config] | both; v2 listed as 26ai feature in [New Features][nfcoa26] |
+| Client fetches the token itself | no (19c client: file or API) | OCI-C/Instant Client 23.4+ ([DR26][dr26]) |
+
+The 19.16/19.18 contradiction is in Oracle's own documentation. **Recommendation:** treat 19.18 as the
+supported floor and run the current RU. Oracle states that some features "will only exist in 26ai and will
+not be backported" ([supported clients][s26-drivers]).
+
+### Parameters
+
+```sql
+-- in the PDB (both parameters are modifiable per PDB, same value on all RAC instances)
+ALTER SYSTEM SET IDENTITY_PROVIDER_TYPE = AZURE_AD SCOPE = BOTH;
+ALTER SYSTEM SET IDENTITY_PROVIDER_CONFIG = '{
+  "application_id_uri": "https://<tenant>.onmicrosoft.com/<db-app-client-id>",
+  "tenant_id": "<tenant-id>",
+  "app_id": "<db-app-client-id>"
+}' SCOPE = BOTH;
+
+-- disable
+ALTER SYSTEM RESET IDENTITY_PROVIDER_CONFIG;
+ALTER SYSTEM RESET IDENTITY_PROVIDER_TYPE;
+```
+
+Sources: [IDENTITY_PROVIDER_TYPE][refrn19-type], [IDENTITY_PROVIDER_CONFIG][refrn26-config],
+[S19 configuration][s19-config]. `application_id_uri` is compared with the `aud` claim of the token.
+
+**Assumption:** a value set in CDB$ROOT is inherited by PDBs without their own value, as with other
+PDB-modifiable parameters. Not documented.
+
+### Network and TLS
+
+- **Outbound HTTPS from the database host** to the Entra key endpoint. Oracle tests with
+  `https://login.windows.net/common/discovery/keys` ([network/proxy 26ai][s26-proxy]). Port not stated,
+  **Assumption:** 443.
+- **Proxy:** `http_proxy` in the listener environment, then restart the listener (not the database). RAC:
+  `srvctl setenv database -env "http_proxy=..."`. `http_proxy` must be set even if `https_proxy` exists
+  ([network/proxy 19c][s19-proxy]).
+- **Trust store:** no database wallet for the outbound call; the database uses the system certificate store,
+  tested with `UTL_HTTP.SET_WALLET('system:')` ([network/proxy 26ai][s26-proxy]). **Assumption:** the OS
+  trust store (ca-certificates) must contain the Microsoft/DigiCert roots.
+- **Client to database: TCPS is mandatory**, one-way TLS is enough, mTLS is optional
+  ([S19 configuration][s19-config]). `TLS_SERVER_DN_MATCH=ON` is required
+  ([client registration 26ai][s26-client-reg]).
+- **Key cache:** the database caches the Entra public key ([proxy/Power BI 26ai][s26-proxyauth]); the duration
+  is not documented. Microsoft recommends refreshing the keys about every 24 hours
+  ([access tokens][ms-tokens]).
+
+---
+
+## Entra ID side
+
+### App registrations
+
+- **Database app:** Application ID URI `https://<tenant FQDN>/<application (client) id>`, a scope (e.g.
+  `session:scope:connect` - the name is free but one must exist), App Roles with a value without spaces
+  ([S19 configuration][s19-config]).
+- **Client app:** public client, redirect URI `http://localhost`; the client's `CLIENT_ID`, not the database
+  app's, goes into `sqlnet.ora` ([client registration 26ai][s26-client-reg]).
+- **Token v2:** `aud` carries only the app ID; the optional claim `upn` must be added for the interactive
+  flow ([S19 configuration][s19-config]). A v2 token without `upn` or `roles` fails with
+  [ORA-25725][ora-25725].
+- **Token type:** Oracle documents only the OAuth2 **access token** ([S26 intro][s26-intro]). **Assumption:**
+  ID tokens are rejected.
+
+### Mapping
+
+```sql
+-- exclusive: one Entra user = one schema
+CREATE USER peter_fitch IDENTIFIED GLOBALLY AS 'AZURE_USER=peter.fitch@example.com';
+-- shared: all users holding the App Role share one schema
+CREATE USER dba_shared IDENTIFIED GLOBALLY AS 'AZURE_ROLE=AZURE_DBA';
+-- global role: privileges via App Role
+CREATE ROLE widget_mgr IDENTIFIED GLOBALLY AS 'AZURE_ROLE=WidgetManagerGroup';
+```
+
+Source: [mapping 26ai][s26-mapping].
+
+- **Groups only via App Roles.** Members of a group assigned to an App Role receive the role; guests and
+  service principals can only be mapped via App Roles; global roles only from App Roles ([S19 intro][s19-intro]).
+- **Group assignment to App Roles needs Entra ID P1/P2**, nested groups are not supported
+  ([Microsoft: assign users and groups][ms-assign]).
+- **Assumption:** `AZURE_USER` matches the UPN (because `upn` is required for v2). Not documented.
+
+### MFA and Conditional Access
+
+- Enforced by Entra when the token is acquired. Conditional Access needs Entra ID P1, risk-based policies P2;
+  security defaults (basic MFA) are available in every tenant ([Conditional Access][ms-ca]).
+- **Assumption:** the database never sees MFA; it validates signature, `aud` and expiry only.
+
+### Test tenant
+
+- **New tenant from an existing one** (Entra admin center, Manage tenants, Create): only from a **paid**
+  tenant; free and trial tenants cannot create more ([create tenant][ms-new-tenant]).
+- **M365 Developer Program:** E5 sandbox with P1, 90 days, limited to Visual Studio Pro/Enterprise,
+  partner programmes (ISV Success, MAICPP) and Premier/Unified Support; MCA billing account with an active
+  Azure subscription required ([developer program FAQ][ms-devprog]).
+- **Azure free account:** produces a Free tenant.
+- **Entra ID Free is enough** for app registration, App Roles and direct user assignment
+  ([App Roles][ms-approles]) - exclusive mapping, shared mapping with directly assigned users and the
+  client-credential flow can be tested. Group-based shared mapping and Conditional Access need P1.
+
+---
+
+## Client matrix
+
+Status 2026-11-30. "Fetches token" = the client opens the browser or device-code flow itself.
+
+<!-- markdownlint-disable MD013 MD060 -->
+| Client | Support | Minimum | Flows | Restrictions | Source |
+| --- | --- | --- | --- | --- | --- |
+| SQL*Plus / Instant Client / OCI-C | yes | token file/API: 19.16+ (not 21c); fetches token: 23.4+ | `TOKEN_AUTH=AZURE_INTERACTIVE`, `AZURE_DEVICE_CODE`, `OAUTH` (file); 26ai: `AZURE_SERVICE_PRINCIPAL` with wallet | Windows and Linux only (no macOS); TCPS | [DR26][dr26], [OCI client credential][lnoci26] |
+| SQLcl | yes, via JDBC + Azure SDK | `sdk install jdbc-azure` documented in 25.1 | **Assumption:** as JDBC thin | no SQLcl page documents `TOKEN_AUTH` | [SQLcl sdk][sqlcl-sdk] |
+| SQL Developer (desktop) | not officially | - | only an A-Team workaround with self-built provider JARs | MOS 3010989.1: ORA-01017 with 23.1.1+ and tokens | [A-Team][ateam-sqldev], [MOS 3010989.1][mos-3010989] |
+| SQL Developer for VS Code | yes | 25.4 | `AZURE_INTERACTIVE` via TNS entry | `sdk install jdbc-azure` in the SQLcl terminal, restart VS Code; TCPS | [VS Code connect][vscode] |
+| JDBC thin (ojdbc) | yes | 19.16+, 21.7/21.8+, 26ai | token file, `accessToken`, `setTokenSupplier`; 26ai driver: interactive, device code, client credentials, managed identity, OBO, ROPC | token file: one JWT on one line | [JDBC 26ai][jjdbc26] |
+| ojdbc-provider-azure | yes | ojdbc 23.7+ | service-principal, managed-identity, password, device-code, interactive, auto-detect | refreshes the token 1 min before expiry | [README][ojdbc-azure] |
+| ODP.NET managed/core | yes | 19.16+ / 21.7+; package `Oracle.ManagedDataAccess.Azure` | `AzureInteractive`, `AzureDeviceCode`, `AzureServicePrincipal`, `AzureManagedIdentity`, `AzureDefault`, `OAuth` | not in ODP.NET unmanaged; user ID `/` | [TokenAuthentication][odpnet] |
+| python-oracledb | yes (thin + thick) | `access_token` 1.1; `azure_tokens` plugin 3.0; managed identity 26.2 | service principal, managed identity, token file | no interactive flow; thick needs client 19.15+/21.7+ | [authentication methods][pyora] |
+| node-oracledb | yes | `accessToken` 6.3; plugin 6.8; managed identity 26.1 | service principal, managed identity, token file | `externalAuth: true`, TCPS | [authentication methods][nodeora] |
+| Toad for Oracle | not documented | - | - | Quest documents OAuth only for Databricks | [Quest KB][toad] |
+| RMAN | no | - | - | needs SYS privileges, which Entra users cannot have | [S26 intro][s26-intro] |
+| Data Pump | not documented | - | **Assumption:** `/@alias` with `TOKEN_AUTH=OAUTH` as a mapped user | untested | - |
+<!-- markdownlint-restore -->
+
+### Configuration keys
+
+From [DR26][dr26], in `sqlnet.ora` or in the `SECURITY` section of the connect descriptor (the descriptor
+wins):
+
+```text
+TOKEN_AUTH = AZURE_INTERACTIVE
+TENANT_ID = <tenant-id>
+CLIENT_ID = <client-app-id>
+AZURE_DB_APP_ID_URI = https://<tenant>.onmicrosoft.com/<db-app-client-id>
+# REDIRECT_URI defaults to http://localhost:8400
+```
+
+Login: `connect /@alias`.
+
+### Token file (19c clients, batch)
+
+```bash
+az login --tenant <tenant-id>
+az account get-access-token --resource=<db_app_id_uri> --query accessToken --output tsv > ~/.oracle/token/token
+chmod 700 ~/.oracle/token && chmod 600 ~/.oracle/token/token
+# sqlnet.ora: TOKEN_AUTH=OAUTH, TOKEN_LOCATION=~/.oracle/token
+```
+
+- `TOKEN_LOCATION` has no default: a directory (file name `token`) or a full path
+  ([examples 26ai][s26-examples]). The file holds one JWT on one line ([JDBC 26ai][jjdbc26]).
+- Oracle's example writes with `>>`; after a second run the file has two lines. Use `>`.
+- No Oracle client reads the Azure CLI token cache directly (**Assumption**, nothing documented).
+
+---
+
+## Limits
+
+- **Administrative privileges:** SYSDBA, SYSOPER, SYSBACKUP, SYSDG, SYSKM and SYSRAC are not supported for
+  Entra users ([S26 intro][s26-intro]). DBA operations with SYS privileges stay on local accounts or CMU.
+- **Batch and service accounts:** client credentials ("applications that connect as themselves") are
+  supported; service principals only via App Role, i.e. shared schema ([S19 intro][s19-intro]). Managed
+  identity needs an Entra-managed host such as an Azure VM ([direct retrieval 19c][dr19]). Cron with
+  SQL*Plus on 19c: an external job refreshes a token file (client credentials), SQL*Plus connects with
+  `TOKEN_AUTH=OAUTH` (**Assumption**, no documented recipe).
+- **Database links:** not mentioned in the Entra chapter. `CONNECT TO CURRENT_USER` needs a global user in an
+  LDAP directory, i.e. EUS ([CREATE DATABASE LINK][sqlrf-dblink]). By analogy with OCI IAM on ADB, where
+  current-user links are not supported ([ADB IAM][adb-iam]): **Assumption** - current-user links do not
+  work with Entra; connected-user links are open.
+- **Scheduler jobs:** MOS 2964681.1 ("Scheduler Job Is Failing Because User Authentication Is GLOBAL/EUS",
+  19.15+) ([MOS 2964681.1][mos-2964681]). Whether it applies to Entra users is open - test.
+- **Proxy authentication:** supported via the mapped schema: `ALTER USER hrapp GRANT CONNECT THROUGH
+  peterfitch_schema;`, then `CONNECT [hrapp]/@alias` ([proxy 19c][s19-proxyauth]).
+- **Token lifetime:** Entra default 60-90 minutes (random), with Continuous Access Evaluation 20-28 hours
+  ([access tokens][ms-tokens]); configurable 10 minutes to 1 day via policy, not for managed identities
+  ([token lifetimes][ms-ctl]). An expired token fails at logon with [OCI-25708][oci-25708].
+  **Assumption:** the token is checked only at logon and the session continues after expiry.
+- **Availability:** without Entra no new tokens, so no new logons once client tokens expire - independent of
+  the database key cache (**Assumption**). Plan a break-glass account (local or CMU).
+- **Platforms:** client-side Entra support is Windows and Linux only ([New Features][nfcoa26]). macOS
+  clients only via Java (JDBC, SQLcl, VS Code) or the Python/Node thin drivers.
+
+### Unified Audit and session context
+
+- `SYS_CONTEXT('USERENV','AUTHENTICATION_METHOD')` = `TOKEN_GLOBAL`, with proxy: `PROXY_USER` = mapped schema
+  ([proxy 19c][s19-proxyauth]).
+- `IDENTIFICATION_TYPE` = `GLOBAL EXCLUSIVE` or `GLOBAL SHARED` ([SYS_CONTEXT 19c][sqlrf19-ctx]).
+- `UNIFIED_AUDIT_TRAIL`: `DBUSERNAME` = database user (for shared mapping the shared schema),
+  `EXTERNAL_USERID` = external user name for network/external authentication, `APPLICATION_ID` = ID of the
+  application in the IAM system "such as MSEI" ([UNIFIED_AUDIT_TRAIL 26ai][refrn26-uat]).
+- **Not documented:** the exact Entra values in `EXTERNAL_USERID`, `AUTHENTICATED_IDENTITY`,
+  `ENTERPRISE_IDENTITY`. **Assumption** by analogy with OCI IAM (19c: `EXTERNAL_USERID` = OCID,
+  [UNIFIED_AUDIT_TRAIL 19c][refrn19-uat]): UPN or object ID. Critical for shared mapping, where
+  `DBUSERNAME` does not identify the person - lab test priority 1.
+
+### Known issues
+
+- [ORA-25725][ora-25725]: v2 token without `upn` or `roles`.
+- [OCI-25726][oci-25726]: invalid `AZURE_CREDENTIALS`.
+- MOS 3010989.1: ORA-01017 with SQL Developer 23.1.1+ and Azure AD tokens ([MOS][mos-3010989]).
+- Power BI SSO needs server 19.20+ ([proxy/Power BI 26ai][s26-proxyauth]).
+
+---
+
+## Comparison with Kerberos + CMU
+
+Lab basis for the fallback: [runbook-ad-cmu-lab.md](runbook-ad-cmu-lab.md).
+
+<!-- markdownlint-disable MD013 MD060 -->
+| Aspect | Entra ID OAuth2 | Kerberos + CMU |
+| --- | --- | --- |
+| Directory | Entra ID (cloud) | on-prem Active Directory, since 18.1 ([CMU intro][cmu-intro]) |
+| SSO | browser/device code; seamless only with 23ai+/26ai clients or JDBC/ODP.NET | Windows domain logon, `SQLNET.KERBEROS5_CC_NAME=OSMSFT://` ([Kerberos][krb-enable]) |
+| MFA | yes, Entra Conditional Access (P1) | not by itself; native DB MFA separately |
+| Administrative users | no | yes, exclusive mapping ([CMU intro][cmu-intro]) |
+| Groups | via App Roles only, group assignment P1 | AD groups directly on shared schema and global roles |
+| DB links | not documented, current-user very likely not | fixed and connected user yes, current user no ([CMU intro][cmu-intro]); Kerberos links need delegation, Credential Guard blocks TGT forwarding, 19.30 adds constrained delegation ([Kerberos DB links][krb-dblink]) |
+| Infrastructure | outbound HTTPS from DB, TCPS listener + certificates, app registrations | AD service account, keytab per DB, krb5.conf, for password logon a password filter on every DC ([CMU config][cmu-config]) |
+| Operational risk | Entra outage stops new logons; key rotation handled by Entra | keytab/SPN maintenance, DC reachability, clock skew; password filter on DCs |
+| Client coverage | uneven (see matrix), macOS only via Java/thin | broad: every OCI/JDBC client with Kerberos |
+| Audit identity | `EXTERNAL_USERID` - exact value open | Kerberos principal / AD DN (**Assumption**, test as well) |
+<!-- markdownlint-restore -->
+
+**Rule of thumb:** Entra OAuth fits when the users are cloud identities, MFA via Conditional Access is
+required and the client landscape is current (JDBC/ODP.NET apps, 23ai+/26ai clients, VS Code). Kerberos + CMU
+fits a Windows-domain landscape with older clients, DBA accounts and DB links. Both can coexist on one
+database (**Assumption**, to be verified: no documented exclusion of `IDENTITY_PROVIDER_TYPE` and CMU
+`LDAP_DIRECTORY_ACCESS`).
+
+---
+
+## Lab plan
+
+### Scope
+
+Minimal end-to-end test: one database, one client with browser login, one exclusive and one shared mapping,
+one audit record that shows the identity.
+
+- **Database:** oradba-labs `seclab`, container `db26` (26ai Free 23.26.3). TCPS wallet and listener on 2484
+  via the image's `setup/` and `startup/` hooks, no own init layer. Option db19 (19.27) afterwards.
+- **Tenant:** a dedicated Entra test tenant, never a corporate tenant (see "Test tenant").
+- **Client on macOS:** OCI/Instant Client has no macOS Entra support, so SQL Developer for VS Code 25.4+ or
+  SQLcl with `jdbc-azure` (Java). Fallback: token file via `az` CLI and JDBC.
+
+### Steps
+
+1. **Entra:** register the database app (Application ID URI, scope, App Roles `DB_SHARED`, `DB_READ`),
+   register the client app (public client, redirect `http://localhost`), create a test user, assign the
+   App Roles directly to the user (Entra ID Free). Optional: `accessTokenAcceptedVersion=2` and `upn` claim.
+2. **seclab db26, TCPS:** `orapki` wallet with a self-signed server certificate in a setup hook, listener
+   endpoint TCPS 2484, port mapping `127.0.0.1:2484` in `compose.yml`.
+3. **Outbound check:** from the container `UTL_HTTP` against the key endpoint with `SET_WALLET('system:')`
+   and a temporary ACL, remove the ACL afterwards.
+4. **Parameters in `LABPDB1`:** `IDENTITY_PROVIDER_TYPE`, `IDENTITY_PROVIDER_CONFIG`.
+5. **Mapping:** `AZURE_USER=` (exclusive), `AZURE_ROLE=DB_SHARED` (shared), global role
+   `AZURE_ROLE=DB_READ`.
+6. **Audit:** a policy on `LOGON` for the mapped users (paired with `NOAUDIT`), connect, then read
+   `DBUSERNAME`, `EXTERNAL_USERID`, `GLOBAL_USERID`, `AUTHENTICATION_TYPE`, `APPLICATION_ID` and
+   `SYS_CONTEXT('USERENV', ...)` for `AUTHENTICATED_IDENTITY`, `ENTERPRISE_IDENTITY`, `AUTHENTICATION_METHOD`.
+7. **Client:** VS Code/SQLcl TNS entry with `PROTOCOL=TCPS`, `TOKEN_AUTH=AZURE_INTERACTIVE`, `TENANT_ID`,
+   `CLIENT_ID`, `AZURE_DB_APP_ID_URI`; plus the token-file path with `az account get-access-token`.
+8. **Limits tests:** session after token expiry (short token lifetime policy or wait > 90 min), proxy
+   authentication, connected-user DB link db26 to db19, scheduler job owned by a global user.
+
+### Effort estimate
+
+Estimates, based on the documented steps; not yet measured.
+
+<!-- markdownlint-disable MD013 MD060 -->
+| Work package | Lab (own tenant) | Customer PoC Q1 |
+| --- | --- | --- |
+| Entra app registrations, App Roles, test users | 0.5 d | 0.5-1 d (customer Entra admins, approvals) |
+| TCPS listener, certificates | 0.5 d | 0.5-1 d (customer PKI) |
+| Outbound 443 / proxy, parameters, mapping | 0.5 d | 0.5-1 d (firewall change) |
+| One client with browser login | 0.5 d | 0.5 d per client type |
+| Audit and limits tests (expiry, DB link, scheduler, proxy) | 1 d | 1 d |
+| Documentation, result | 0.5 d | 1 d |
+| **Total** | **3-3.5 d** | **4-6 d** plus customer lead times |
+<!-- markdownlint-restore -->
+
+---
+
+## Sources
+
+[s19-intro]: https://docs.oracle.com/en/database/oracle/oracle-database/19/dbseg/introduction-oracle-database-integration-microsoft-entra-id-azure-ad.html
+[s26-intro]: https://docs.oracle.com/en/database/oracle/oracle-database/26/dbseg/introduction-oracle-database-integration-microsoft-entra-id-azure-ad.html
+[s19-config]: https://docs.oracle.com/en/database/oracle/oracle-database/19/dbseg/configuring-oracle-database-microsoft-entra-id-integration.html
+[s26-drivers]: https://docs.oracle.com/en/database/oracle/oracle-database/26/dbseg/supported-client-drivers-entra-ad-connections.html
+[s26-mapping]: https://docs.oracle.com/en/database/oracle/oracle-database/26/dbseg/mapping-oracle-database-schemas-and-roles.html
+[s26-client-reg]: https://docs.oracle.com/en/database/oracle/oracle-database/26/dbseg/registering-client-entra-id-application-registration.html
+[s26-examples]: https://docs.oracle.com/en/database/oracle/oracle-database/26/dbseg/examples-retrieving-entra-id-oauth2-tokens-oracle-database-client.html
+[s19-proxy]: https://docs.oracle.com/en/database/oracle/oracle-database/19/dbseg/creating-network-proxy-database-connect-internet.html
+[s26-proxy]: https://docs.oracle.com/en/database/oracle/oracle-database/26/dbseg/creating-network-proxy-database-connect-internet.html
+[s19-proxyauth]: https://docs.oracle.com/en/database/oracle/oracle-database/19/dbseg/configuring-microsoft-entra-id-proxy-authentication.html
+[s26-proxyauth]: https://docs.oracle.com/en/database/oracle/oracle-database/26/dbseg/configuring-microsoft-entra-id-proxy-authentication.html
+[dr19]: https://docs.oracle.com/en/database/oracle/oracle-database/19/dbseg/enabling-clients-directly-retrieve-entra-id-tokens.html
+[dr26]: https://docs.oracle.com/en/database/oracle/oracle-database/26/dbseg/enabling-clients-directly-retrieve-entra-id-tokens.html
+[nfcoa26]: https://docs.oracle.com/en/database/oracle/oracle-database/26/nfcoa/authentication.html
+[refrn19-type]: https://docs.oracle.com/en/database/oracle/oracle-database/19/refrn/IDENTITY_PROVIDER_TYPE.html
+[refrn26-config]: https://docs.oracle.com/en/database/oracle/oracle-database/26/refrn/IDENTITY_PROVIDER_CONFIG.html
+[refrn19-uat]: https://docs.oracle.com/en/database/oracle/oracle-database/19/refrn/UNIFIED_AUDIT_TRAIL.html
+[refrn26-uat]: https://docs.oracle.com/en/database/oracle/oracle-database/26/refrn/UNIFIED_AUDIT_TRAIL.html
+[sqlrf19-ctx]: https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/SYS_CONTEXT.html
+[sqlrf-dblink]: https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/CREATE-DATABASE-LINK.html
+[lnoci26]: https://docs.oracle.com/en/database/oracle/oracle-database/26/lnoci/oci-driver-support-ms-ei-client-credential-flow.html
+[jjdbc26]: https://docs.oracle.com/en/database/oracle/oracle-database/26/jjdbc/client-side-security.html
+[odpnet]: https://docs.oracle.com/en/database/oracle/oracle-database/26/odpnt/ConnectionTokenAuthentication.html
+[sqlcl-sdk]: https://docs.oracle.com/en/database/oracle/sql-developer-command-line/25.1/sqcug/sdk.html
+[vscode]: https://docs.oracle.com/en/database/oracle/sql-developer-vscode/26.1/sqdnx/connecting-your-database.html
+[ojdbc-azure]: https://github.com/oracle/ojdbc-extensions/blob/main/ojdbc-provider-azure/README.md
+[pyora]: https://python-oracledb.readthedocs.io/en/latest/user_guide/authentication_methods.html
+[nodeora]: https://node-oracledb.readthedocs.io/en/latest/user_guide/authentication_methods.html
+[toad]: https://support.quest.com/kb/4381626/how-to-connect-to-databricks-using-entra-id-authentication-
+[ateam-sqldev]: https://www.ateam-oracle.com/post/seamless-database-authentication-with-sqldeveloper-23c-jdbc-drivers-and-azure-entra-id
+[mos-3010989]: https://support.oracle.com/knowledge/Middleware/3010989_1.html
+[mos-2964681]: https://support.oracle.com/knowledge/Oracle%20Database%20Products/2964681_1.html
+[ora-25725]: https://docs.oracle.com/en/error-help/db/ora-25725
+[oci-25708]: https://docs.oracle.com/en/error-help/db/oci-25708
+[oci-25726]: https://docs.oracle.com/en/error-help/db/oci-25726
+[adb-iam]: https://docs.oracle.com/en-us/iaas/autonomous-database/doc/mdw-using-iam-external-authorization-autonomous-database.html
+[cmu-intro]: https://docs.oracle.com/en/database/oracle/oracle-database/19/dbseg/introduction-centrally-managed-users-microsoft-active-directory.html
+[cmu-config]: https://docs.oracle.com/en/database/oracle/oracle-database/19/dbseg/configuring-oracle-database-microsoft-active-directory-integration.html
+[krb-enable]: https://docs.oracle.com/en/database/oracle/oracle-database/19/dbseg/enabling-kerberos-authentication.html
+[krb-dblink]: https://docs.oracle.com/en/database/oracle/oracle-database/19/dbseg/how-use-database-links-kerberos.html
+[ms-tokens]: https://learn.microsoft.com/en-us/entra/identity-platform/access-tokens
+[ms-ctl]: https://learn.microsoft.com/en-us/entra/identity-platform/configurable-token-lifetimes
+[ms-assign]: https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/assign-user-or-group-access-portal
+[ms-approles]: https://learn.microsoft.com/en-us/entra/identity-platform/howto-add-app-roles-in-apps
+[ms-ca]: https://learn.microsoft.com/en-us/entra/identity/conditional-access/overview
+[ms-new-tenant]: https://learn.microsoft.com/en-us/entra/fundamentals/create-new-tenant
+[ms-devprog]: https://learn.microsoft.com/en-us/office/developer-program/microsoft-365-developer-program-faq
+
+Not fetchable during research (403/login): blogs.oracle.com, ateam-oracle.com, MOS notes - cited by title
+from search results only.
