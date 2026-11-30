@@ -8,6 +8,10 @@ versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **docs/runbook-entra-oauth.md**: Oracle Database logon with Microsoft Entra ID OAuth2 tokens on 19c and 26ai -
+  prerequisites (19.18 floor, parameters, TCPS, outbound key fetch), Entra app registrations and mapping, client
+  matrix, limits (no SYS privileges, groups only via App Roles, audit identity open), comparison with Kerberos +
+  CMU, lab plan on seclab db26 with effort estimate. Research status 2026-11-30, every statement sourced
 - **tasks/open-work.md**: the one checkbox file of the repo, replaces `tasks/todo.md`. Holds what is still open
   from the removed state and plan files, checked against the code on 2026-11-23, plus the review-register findings
   worth scheduling
