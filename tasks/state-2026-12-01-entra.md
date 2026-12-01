@@ -45,7 +45,7 @@ Naechster Schritt: OCI-IAM-Vortest mit SAML-Foederation (Weg B fuer Ping); SQL D
 | 5 | Key-Cache und Entra-Ausfall (Evidence 27); Rest Cache-Dauer ohne Neustart als P3 im oradba-labs-Backlog | 2026-12-09 | Session | erledigt 2026-12-01 |
 | 6 | OCI-IAM-Vortest mit SAML-Foederation (Weg B Ping), oci-labs `tasks/open-work.md` | 2026-12-11 | Session | offen |
 | 7 | P2-Testversion Gruppen + Conditional Access, oradba-labs | 2026-12-16 | Session + Stefan | offen |
-| 8 | Red Stack Magazin: Artikel aus der Serie; Redaktionsschluss und Vorpublikation klaeren | - | Stefan / knowledge | offen |
+| 8 | Red Stack Magazin: Artikel aus der Serie schreiben und einfach einsenden (Vorpublikation im Blog ist ok) | - | knowledge, Stefan (senden) | offen |
 | 9 | Entra-Setup-Skript, oradba-labs `tasks/plan-entra-setup-script.md` | 2027-01-15 | Session | offen |
 | 10 | delphi: zweiter Nachtrag Evidence 22-28, `prompts/delphi-entra-oauth-nachtrag-2.md`, Push nach Gate | 2026-12-03 | delphi-Session, Stefan (Gate) | offen |
 <!-- markdownlint-restore -->
