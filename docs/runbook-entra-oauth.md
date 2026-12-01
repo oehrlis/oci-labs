@@ -139,16 +139,16 @@ other app of that tenant. A dedicated lab tenant costs nothing beyond an optiona
 #### What each licence tests
 
 <!-- markdownlint-disable MD013 MD060 -->
-| Test | Free | P1 | P2 |
-| --- | --- | --- | --- |
-| App registrations, App Roles, users assigned directly to an App Role | yes | yes | yes |
-| Exclusive and shared mapping, global roles | yes | yes | yes |
-| Service principal (client credentials, batch) | yes | yes | yes |
-| MFA via security defaults (tenant-wide, not per app) | yes | yes | yes |
-| Group assigned to an App Role (Joiner/Leaver via groups) | no | yes | yes |
-| Conditional Access (MFA for the DB app only, compliant devices) | no | yes | yes |
-| Risk-based policies (sign-in and user risk) | no | no | yes |
-| Managed identity | needs an Azure VM, i.e. an Azure subscription | | |
+| Test                                                                 | Free                                          | P1  | P2  |
+| -------------------------------------------------------------------- | --------------------------------------------- | --- | --- |
+| App registrations, App Roles, users assigned directly to an App Role | yes                                           | yes | yes |
+| Exclusive and shared mapping, global roles                           | yes                                           | yes | yes |
+| Service principal (client credentials, batch)                        | yes                                           | yes | yes |
+| MFA via security defaults (tenant-wide, not per app)                 | yes                                           | yes | yes |
+| Group assigned to an App Role (Joiner/Leaver via groups)             | no                                            | yes | yes |
+| Conditional Access (MFA for the DB app only, compliant devices)      | no                                            | yes | yes |
+| Risk-based policies (sign-in and user risk)                          | no                                            | no  | yes |
+| Managed identity                                                     | needs an Azure VM, i.e. an Azure subscription |     |     |
 <!-- markdownlint-restore -->
 
 Sources: [App Roles][ms-approles], [assign users and groups][ms-assign], [Conditional Access][ms-ca].
@@ -207,7 +207,7 @@ Status 2026-11-30. "Fetches token" = the client opens the browser or device-code
 | Client                            | Support                   | Minimum                                                              | Flows                                                                                                                                 | Restrictions                                                          | Source                                               |
 | --------------------------------- | ------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ---------------------------------------------------- |
 | SQL*Plus / Instant Client / OCI-C | yes                       | token file/API: 19.16+ (not 21c); fetches token: 23.4+               | `TOKEN_AUTH=AZURE_INTERACTIVE`, `AZURE_DEVICE_CODE`, `OAUTH` (file); 26ai: `AZURE_SERVICE_PRINCIPAL` with wallet                      | Windows and Linux only (no macOS); TCPS                               | [DR26][dr26], [OCI client credential][lnoci26]       |
-| SQLcl                             | yes, via JDBC + Azure SDK | `sdk install jdbc-azure` documented in 25.1; lab-verified 26.3       | `AZURE_INTERACTIVE` (browser + MFA) lab-verified on macOS; **Assumption:** other flows as JDBC thin                                  | no SQLcl page documents `TOKEN_AUTH`                                  | [SQLcl sdk][sqlcl-sdk], lab 2026-11-30               |
+| SQLcl                             | yes, via JDBC + Azure SDK | `sdk install jdbc-azure` documented in 25.1; lab-verified 26.3       | `AZURE_INTERACTIVE` (browser + MFA) lab-verified on macOS; **Assumption:** other flows as JDBC thin                                   | no SQLcl page documents `TOKEN_AUTH`                                  | [SQLcl sdk][sqlcl-sdk], lab 2026-11-30               |
 | SQL Developer (desktop)           | not officially            | -                                                                    | only an A-Team workaround with self-built provider JARs                                                                               | MOS 3010989.1: ORA-01017 with 23.1.1+ and tokens                      | [A-Team][ateam-sqldev], [MOS 3010989.1][mos-3010989] |
 | SQL Developer for VS Code         | yes                       | 25.4                                                                 | `AZURE_INTERACTIVE` via TNS entry                                                                                                     | `sdk install jdbc-azure` in the SQLcl terminal, restart VS Code; TCPS | [VS Code connect][vscode]                            |
 | JDBC thin (ojdbc)                 | yes                       | 19.16+, 21.7/21.8+, 26ai                                             | token file, `accessToken`, `setTokenSupplier`; 26ai driver: interactive, device code, client credentials, managed identity, OBO, ROPC | token file: one JWT on one line                                       | [JDBC 26ai][jjdbc26]                                 |
@@ -288,17 +288,17 @@ chmod 700 ~/.oracle/token && chmod 600 ~/.oracle/token/token
 - **Lab-verified values** (26ai Free 23.26.3, v1 access token, 2026-11-30):
 
 <!-- markdownlint-disable MD013 MD060 -->
-| Where | Exclusive (`AZURE_USER=`) | Shared (`AZURE_ROLE=`) |
-| --- | --- | --- |
-| `SESSION_USER` | exclusive schema | shared schema |
-| `AUTHENTICATION_METHOD` | `TOKEN_GLOBAL` | `TOKEN_GLOBAL` |
-| `AUTHENTICATED_IDENTITY` | UPN | UPN |
-| `ENTERPRISE_IDENTITY` | Entra object ID of the user | Entra object ID of the user |
-| `IDENTIFICATION_TYPE` | `GLOBAL EXCLUSIVE` | `GLOBAL SHARED` |
-| UAT `DBUSERNAME` | exclusive schema | shared schema - not the person |
-| UAT `EXTERNAL_USERID` | Entra object ID | Entra object ID |
-| UAT `GLOBAL_USERID` | empty | empty |
-| UAT `AUTHENTICATION_TYPE` | `(TYPE=(NETWORK SERVICE));(CLIENT ADDRESS=((PROTOCOL=tcps)...` | same |
+| Where                     | Exclusive (`AZURE_USER=`)                                      | Shared (`AZURE_ROLE=`)         |
+| ------------------------- | -------------------------------------------------------------- | ------------------------------ |
+| `SESSION_USER`            | exclusive schema                                               | shared schema                  |
+| `AUTHENTICATION_METHOD`   | `TOKEN_GLOBAL`                                                 | `TOKEN_GLOBAL`                 |
+| `AUTHENTICATED_IDENTITY`  | UPN                                                            | UPN                            |
+| `ENTERPRISE_IDENTITY`     | Entra object ID of the user                                    | Entra object ID of the user    |
+| `IDENTIFICATION_TYPE`     | `GLOBAL EXCLUSIVE`                                             | `GLOBAL SHARED`                |
+| UAT `DBUSERNAME`          | exclusive schema                                               | shared schema - not the person |
+| UAT `EXTERNAL_USERID`     | Entra object ID                                                | Entra object ID                |
+| UAT `GLOBAL_USERID`       | empty                                                          | empty                          |
+| UAT `AUTHENTICATION_TYPE` | `(TYPE=(NETWORK SERVICE));(CLIENT ADDRESS=((PROTOCOL=tcps)...` | same                           |
 <!-- markdownlint-restore -->
 
 - **Consequence:** the person is identifiable in the audit trail, but only as object ID - audit reports and
@@ -401,6 +401,20 @@ README "Optional: TCPS and Microsoft Entra ID token logon".
   the container as well. Redirect URI `http://localhost` covers the default `http://localhost:8400`.
 - **Mapping:** exclusive and shared both work; the global role arrives as session role. Audit values: see
   "Unified Audit and session context".
+- **Service principal (2026-12-01):** app registration with a client secret, App Role `DB_SHARED` assigned to
+  the service principal, token via client credentials (`scope=<app-id-uri>/.default`, v1 token with
+  `roles: [DB_SHARED]`), SQL*Plus with `TOKEN_AUTH=OAUTH` and `TOKEN_LOCATION` - logs on to the shared schema
+  without a browser. `AUTHENTICATED_IDENTITY`, `ENTERPRISE_IDENTITY` and UAT `EXTERNAL_USERID` carry the
+  **application (client) ID**, not the service principal's object ID. No global role: the service principal holds
+  only `DB_SHARED`.
+- **Session limit on a shared schema (2026-12-01):** profile with `SESSIONS_PER_USER 1` on the shared schema; one
+  session held by the service principal, a second service-principal logon and an interactive logon of a different
+  Entra user both fail with ORA-02391. The limit counts per database user - **all identities mapped to a shared
+  schema share one limit**. The failed logon is audited with the person's object ID and `RETURN_CODE 2391`.
+  **Assumption:** the same applies to CMU shared global users (same `IDENTIFIED GLOBALLY` shared-schema mechanism).
+- **macOS thick client (observation 2026-12-01):** SQLcl connected via `jdbc:oracle:oci8` with Instant Client
+  23.26 for macOS on the path, and the browser login worked - although the documentation lists Entra client support
+  for Windows and Linux only. To verify with SQL*Plus from that Instant Client directly.
 - **Not yet tested:** token expiry in an open session, DB links, scheduler, proxy authentication, group
   assignment and Conditional Access (P1 trial), 19c (seclab db19).
 
