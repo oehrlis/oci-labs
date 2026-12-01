@@ -53,6 +53,8 @@ versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Removed
 
+- **docs/runbook-entra-oauth.md**: moved to oradba-labs `docs/entra-oauth.md` (the lab lives there), evidence in
+  `docs/evidence/entra-oauth-2026-12/`; last content in oci-labs `git show d905ba4:docs/runbook-entra-oauth.md`
 - `tasks/state-2026-11-23.md` - resume card superseded by `tasks/state-2026-11-24.md` (MFA demo done), open points
   moved there or already in `tasks/open-work.md`; last content in `c16c536`
   (`git show c16c536:tasks/state-2026-11-23.md`)
