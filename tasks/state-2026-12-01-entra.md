@@ -1,7 +1,8 @@
 # Session State: oci-labs - 2026-12-01 (Entra ID OAuth)
 
 Supersedes `state-2026-11-30-entra.md` (git rm, last content `git show 6cd5fc2:tasks/state-2026-11-30-entra.md`).
-Eigener Strom neben `state-2026-11-24.md` (Hardening/MFA). Zweiter Park am selben Tag (Abschluss-Park).
+Eigener Strom neben `state-2026-11-24.md` (Hardening/MFA). Dritter Park am selben Tag (Abschluss-Park nach den
+Nachmessungen 22-28).
 
 Naechster Schritt: OCI-IAM-Vortest mit SAML-Foederation (Weg B fuer Ping); SQL Developer Desktop Thick ist erledigt.
 
@@ -24,6 +25,13 @@ Naechster Schritt: OCI-IAM-Vortest mit SAML-Foederation (Weg B fuer Ping); SQL D
 - knowledge: beide Blogposts als Entwurf (Teil 1 publiziert 2026-12-08, Teil 2 2027-01-07); delphi: erste
   Erfassung committet, nicht gepusht (Gate Stefan)
 - PKM: tkSE-Tasks aufgeraeumt, Zeit tkse 08-10, ausgefuehrte Prompts entfernt
+- Blog neu geschnitten (Entscheid Stefan): 4 Fachposts + Einstieg, 2026-12-08 bis 2026-12-22, plus ein Artikel
+  fuer das Red Stack Magazin - Auftrag an knowledge-a2 uebergeben
+- Entscheid: kein Test im Accenture-Tenant (App-Registrierung, Admin Consent, deren Conditional Access) - Lab-Tenant
+  bleibt, Gruppen und Conditional Access ueber die P2-Testversion
+- Lokal aufgeraeumt: Toad-TNS-Dateien, Token-Datei; bleibt: `~/Applications/SQLDeveloper.app` (jspawnhelper +x),
+  `java.library.path` in `~/.sqldeveloper/26.2.0/product.conf` (Backup `.bak-202612011421`), jdbc-azure im
+  VS-Code-SQLcl
 
 <!-- markdownlint-disable MD013 MD060 -->
 ## Pendenzen
@@ -33,11 +41,11 @@ Naechster Schritt: OCI-IAM-Vortest mit SAML-Foederation (Weg B fuer Ping); SQL D
 | 1 | delphi: Nachtrag Evidence 16-22, dann Push nach Gate (4 Commits voraus), `prompts/delphi-entra-oauth-nachtrag.md` | 2026-12-03 | delphi-Session, Stefan (Gate) | offen |
 | 2 | SQL Developer Desktop Thick-Treiber Detailtest (Evidence 22, oradba-labs `2f5a5db`), Ergebnis an knowledge und delphi | 2026-12-04 | Session + Stefan (GUI) | erledigt 2026-12-01 |
 | 3 | Status-Rueckfrage tkSE (Christian, Janine), nur falls keine Rueckmeldung | 2026-12-07 | Stefan | offen |
-| 4 | Blog Teil 1 gegenlesen, Screenshots, publizieren | 2026-12-08 | Stefan / knowledge | offen |
+| 4 | Blog-Serie gegenlesen und publizieren: Entra ID 12-08, Datenbank 12-10, Clients 12-15, Lab-Test 12-17, Einstieg 12-22 | 2026-12-22 | Stefan / knowledge | offen, Schnitt an knowledge uebergeben |
 | 5 | Key-Cache und Entra-Ausfall (Evidence 27); Rest Cache-Dauer ohne Neustart als P3 im oradba-labs-Backlog | 2026-12-09 | Session | erledigt 2026-12-01 |
 | 6 | OCI-IAM-Vortest mit SAML-Foederation (Weg B Ping), oci-labs `tasks/open-work.md` | 2026-12-11 | Session | offen |
 | 7 | P2-Testversion Gruppen + Conditional Access, oradba-labs | 2026-12-16 | Session + Stefan | offen |
-| 8 | Blog Teil 2 gegenlesen, publizieren 2027-01-07 | 2027-01-06 | Stefan / knowledge | offen |
+| 8 | Red Stack Magazin: Artikel aus der Serie; Redaktionsschluss und Vorpublikation klaeren | - | Stefan / knowledge | offen |
 | 9 | Entra-Setup-Skript, oradba-labs `tasks/plan-entra-setup-script.md` | 2027-01-15 | Session | offen |
 | 10 | delphi: zweiter Nachtrag Evidence 22-28, `prompts/delphi-entra-oauth-nachtrag-2.md`, Push nach Gate | 2026-12-03 | delphi-Session, Stefan (Gate) | offen |
 <!-- markdownlint-restore -->
