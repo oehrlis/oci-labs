@@ -16,6 +16,9 @@ Naechster Schritt: OCI-IAM-Vortest mit SAML-Foederation (Weg B fuer Ping); SQL D
   Leaver (gesperrter Principal: altes Token loggt weiter ein), CDB$ROOT-Vererbung (nein), ID-Token (abgewiesen),
   Data Pump (geht), macOS SQL*Plus (geht), SQL Developer Desktop 26.2 Thick (geht, jdbcoci 23.26.2,
   oradba-labs `2f5a5db`; macOS: jspawnhelper ausfuehrbar, java.library.path in product.conf, TNS_ADMIN)
+- Evidence 23-28 (oradba-labs `27a759a`, `89c917b`): Toad macOS nur mit Token-Datei (Wine), Device Code von
+  Security Defaults blockiert, SQL Developer for VS Code ueber TNS-Alias, gesperrter User wie Service Principal,
+  Key-Cache ueberlebt Entra-Ausfall aber keinen PDB-Neustart, 19c (19.27) Login geht
 - Doku nach oradba-labs: `docs/entra-oauth.md`, Evidence, Plan `tasks/plan-entra-setup-script.md`
 - Kunde (nur Kundenordner): Einschaetzung, Protokoll, Wunschliste an Christian, Mail an Janine (beide gesendet)
 - knowledge: beide Blogposts als Entwurf (Teil 1 publiziert 2026-12-08, Teil 2 2027-01-07); delphi: erste
@@ -31,11 +34,12 @@ Naechster Schritt: OCI-IAM-Vortest mit SAML-Foederation (Weg B fuer Ping); SQL D
 | 2 | SQL Developer Desktop Thick-Treiber Detailtest (Evidence 22, oradba-labs `2f5a5db`), Ergebnis an knowledge und delphi | 2026-12-04 | Session + Stefan (GUI) | erledigt 2026-12-01 |
 | 3 | Status-Rueckfrage tkSE (Christian, Janine), nur falls keine Rueckmeldung | 2026-12-07 | Stefan | offen |
 | 4 | Blog Teil 1 gegenlesen, Screenshots, publizieren | 2026-12-08 | Stefan / knowledge | offen |
-| 5 | Key-Cache und Entra-Ausfall, oradba-labs | 2026-12-09 | Session | offen |
+| 5 | Key-Cache und Entra-Ausfall (Evidence 27); Rest Cache-Dauer ohne Neustart als P3 im oradba-labs-Backlog | 2026-12-09 | Session | erledigt 2026-12-01 |
 | 6 | OCI-IAM-Vortest mit SAML-Foederation (Weg B Ping), oci-labs `tasks/open-work.md` | 2026-12-11 | Session | offen |
 | 7 | P2-Testversion Gruppen + Conditional Access, oradba-labs | 2026-12-16 | Session + Stefan | offen |
 | 8 | Blog Teil 2 gegenlesen, publizieren 2027-01-07 | 2027-01-06 | Stefan / knowledge | offen |
 | 9 | Entra-Setup-Skript, oradba-labs `tasks/plan-entra-setup-script.md` | 2027-01-15 | Session | offen |
+| 10 | delphi: zweiter Nachtrag Evidence 22-28, `prompts/delphi-entra-oauth-nachtrag-2.md`, Push nach Gate | 2026-12-03 | delphi-Session, Stefan (Gate) | offen |
 <!-- markdownlint-restore -->
 
 ## Open (P1)
@@ -45,7 +49,6 @@ Naechster Schritt: OCI-IAM-Vortest mit SAML-Foederation (Weg B fuer Ping); SQL D
 
 ## Open (P2)
 
-- [ ] Key-Cache und Entra-Ausfall (oradba-labs, due: 2026-12-09)
 - [ ] P2-Testversion Gruppen + Conditional Access (oradba-labs, due: 2026-12-16)
 
 ## To resume
