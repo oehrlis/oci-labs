@@ -41,7 +41,7 @@ Naechster Schritt: OCI-IAM-Vortest mit SAML-Foederation (Weg B fuer Ping); SQL D
 | 1 | delphi: Nachtrag Evidence 16-22, dann Push nach Gate (4 Commits voraus), `prompts/delphi-entra-oauth-nachtrag.md` | 2026-12-03 | delphi-Session, Stefan (Gate) | offen |
 | 2 | SQL Developer Desktop Thick-Treiber Detailtest (Evidence 22, oradba-labs `2f5a5db`), Ergebnis an knowledge und delphi | 2026-12-04 | Session + Stefan (GUI) | erledigt 2026-12-01 |
 | 3 | Status-Rueckfrage tkSE (Christian, Janine), nur falls keine Rueckmeldung | 2026-12-07 | Stefan | offen |
-| 4 | Blog-Serie gegenlesen und publizieren: Entra ID 12-08, Datenbank 12-10, Clients 12-15, Lab-Test 12-17, Einstieg 12-22 | 2026-12-22 | Stefan / knowledge | offen, Schnitt an knowledge uebergeben |
+| 4 | Blog-Serie (5 Posts, 2026-12-08 bis 2026-12-22) gegenlesen und publizieren - verbindliche Termine fuehrt knowledge (PKM-Tasks), 12-17 dort angepasst | 2026-12-22 | Stefan / knowledge | offen, Plan bestaetigt |
 | 5 | Key-Cache und Entra-Ausfall (Evidence 27); Rest Cache-Dauer ohne Neustart als P3 im oradba-labs-Backlog | 2026-12-09 | Session | erledigt 2026-12-01 |
 | 6 | OCI-IAM-Vortest mit SAML-Foederation (Weg B Ping), oci-labs `tasks/open-work.md` | 2026-12-11 | Session | offen |
 | 7 | P2-Testversion Gruppen + Conditional Access, oradba-labs | 2026-12-16 | Session + Stefan | offen |
