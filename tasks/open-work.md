@@ -48,18 +48,21 @@ CHANGELOG.
 
 ## Entra ID OAuth lab (docs/runbook-entra-oauth.md)
 
-- [ ] Grenztests im Entra-Lab (seclab db26): Sitzung nach Token-Ablauf, connected-user DB-Link db26 -> db19,
-  Scheduler-Job eines globalen Users, Proxy-Authentifizierung - Ergebnisse in `docs/runbook-entra-oauth.md` [P2]
-- [ ] Entra-Lab auf 19c (seclab db19 19.27): TCPS, Parameter, Mapping, Audit-Werte gegen 26ai vergleichen [P2]
-- [ ] Entra ID P2-Testversion aktivieren und Gruppen-Zuweisung auf App Role plus Conditional Access (MFA nur fuer
-  die DB-App) testen - erst wenn die Tests geplant sind, die Testversion laeuft 30 Tage [P3]
+- [ ] Token-Ablauf auswerten: Heartbeat-Session (Service Principal, Token bis 09:51 UTC) in seclab-db26,
+  `docker exec seclab-db26 cat /tmp/entra-batch/hb.log` nach 10:45 UTC, Ergebnis ins Runbook [P1] [QW] (due: 2026-12-01)
 - [ ] OCI-IAM-Vortest: Identity Domain im eigenen OCI-Tenant, DB-App in OCI IAM, 26ai mit
   `IDENTITY_PROVIDER_TYPE=OCI_IAM` und `IDENTITY_PROVIDER_OAUTH_CONFIG` (ab 23.26.2), Login per SQLcl `jdbc-oci`;
   danach SAML-Foederation eines externen IdP (z.B. Entra-Lab-Tenant als Stellvertreter fuer Ping). Offen klaeren:
   IAM auf ExaDB-D mit Data Guard, Lizenz/Limits der Identity Domain, Browser-Login der Clients [P1] (due: 2026-12-11)
+- [ ] Entra ID P2-Testversion aktivieren, Gruppen-Zuweisung auf App Role plus Conditional Access (MFA nur fuer
+  die DB-App) testen - an den PoC-Termin koppeln, die Testversion laeuft 30 Tage [P2] (due: 2026-12-16)
+- [ ] macOS-Beobachtung pruefen: SQL*Plus aus Instant Client 23.26 macOS direkt mit `TOKEN_AUTH=AZURE_INTERACTIVE`
+  (SQLcl lief ueber oci8) - Doku nennt nur Windows/Linux [P3] [QW] (due: 2026-12-09)
+- [ ] Entra-Lab auf 19c (seclab db19 19.27): TCPS, Parameter, Mapping, Audit-Werte gegen 26ai vergleichen -
+  fuer 19c-Kunden und Talks, nicht fuer tkSE [P3]
 - [ ] Entra-Lab-Setup als idempotentes Skript (`scripts/entra_lab_setup.sh`, `--dry-run`/`--delete`/`--yes`):
-  DB-App mit Scope und App Roles, Client-App mit Consent, Testuser mit Passwort per stdin nach 1Password, Gruppe;
-  Vorlage ist das einmalige Setup vom 2026-11-30 (Variante a). Erst nach dem Durchstich bauen [P3]
+  DB-App mit Scope und App Roles, Client-App mit Consent, Service Principal, Testuser mit Passwort per stdin nach
+  1Password, Gruppe; Vorlage ist das einmalige Setup vom 2026-11-30/12-01 [P3] (due: 2027-01-15)
 
 ## Planned, not decided
 

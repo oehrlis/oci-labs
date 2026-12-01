@@ -28,8 +28,11 @@ Abbreviations for the sources used most often:
 - **Lab-verified 2026-11-30** (26ai Free 23.26.3, SQLcl 26.3 on macOS, own Entra tenant): browser login with
   MFA, exclusive and shared mapping, global role from an App Role. The Unified Audit trail records the **Entra
   object ID** in `EXTERNAL_USERID`, not the UPN - see "Lab result".
-- **Still open:** session behaviour after the token expires, how long the database caches the public keys, DB
-  links, scheduler jobs owned by global users, group assignment and Conditional Access (need P1).
+- **Also lab-verified:** service-principal logon, proxy authentication (`TOKEN_GLOBAL_PROXY`), scheduler jobs
+  of global users; connected-user DB links do not work; `SESSIONS_PER_USER` on a shared schema is shared by all
+  mapped identities.
+- **Still open:** session behaviour after the token expires (running), how long the database caches the public
+  keys, group assignment and Conditional Access (need P1), Windows tools.
 
 ---
 
@@ -261,13 +264,17 @@ chmod 700 ~/.oracle/token && chmod 600 ~/.oracle/token/token
   SQL*Plus on 19c: an external job refreshes a token file (client credentials), SQL*Plus connects with
   `TOKEN_AUTH=OAUTH` (**Assumption**, no documented recipe).
 - **Database links:** not mentioned in the Entra chapter. `CONNECT TO CURRENT_USER` needs a global user in an
-  LDAP directory, i.e. EUS ([CREATE DATABASE LINK][sqlrf-dblink]). By analogy with OCI IAM on ADB, where
-  current-user links are not supported ([ADB IAM][adb-iam]): **Assumption** - current-user links do not
-  work with Entra; connected-user links are open.
+  LDAP directory, i.e. EUS ([CREATE DATABASE LINK][sqlrf-dblink]); OCI IAM on ADB does not support current-user
+  links ([ADB IAM][adb-iam]). **Lab-verified 2026-12-01:** a connected-user link from a token session fails with
+  ORA-01017 on the remote side - the token is not passed on. Use fixed-user links (or a separate technical account).
 - **Scheduler jobs:** MOS 2964681.1 ("Scheduler Job Is Failing Because User Authentication Is GLOBAL/EUS",
-  19.15+) ([MOS 2964681.1][mos-2964681]). Whether it applies to Entra users is open - test.
-- **Proxy authentication:** supported via the mapped schema: `ALTER USER hrapp GRANT CONNECT THROUGH
-  peterfitch_schema;`, then `CONNECT [hrapp]/@alias` ([proxy 19c][s19-proxyauth]).
+  19.15+) ([MOS 2964681.1][mos-2964681]). **Lab-verified 2026-12-01 (26ai 23.26.3):** PL/SQL jobs owned by the
+  shared and by the exclusive Entra user run in the background with `SUCCEEDED` - the MOS issue did not occur.
+  19c not measured.
+- **Proxy authentication:** supported via the mapped schema: `ALTER USER <target> GRANT CONNECT THROUGH
+  <global_schema>;`, then `CONNECT [<target>]/@alias` ([proxy 19c][s19-proxyauth]). **Lab-verified 2026-12-01:**
+  works with a service-principal token; `SESSION_USER` = target, `PROXY_USER` = shared schema,
+  `AUTHENTICATION_METHOD` = **`TOKEN_GLOBAL_PROXY`** (not `TOKEN_GLOBAL`).
 - **Token lifetime:** Entra default 60-90 minutes (random), with Continuous Access Evaluation 20-28 hours
   ([access tokens][ms-tokens]); configurable 10 minutes to 1 day via policy, not for managed identities
   ([token lifetimes][ms-ctl]). An expired token fails at logon with [OCI-25708][oci-25708].
@@ -415,8 +422,13 @@ README "Optional: TCPS and Microsoft Entra ID token logon".
 - **macOS thick client (observation 2026-12-01):** SQLcl connected via `jdbc:oracle:oci8` with Instant Client
   23.26 for macOS on the path, and the browser login worked - although the documentation lists Entra client support
   for Windows and Linux only. To verify with SQL*Plus from that Instant Client directly.
-- **Not yet tested:** token expiry in an open session, DB links, scheduler, proxy authentication, group
-  assignment and Conditional Access (P1 trial), 19c (seclab db19).
+- **Limits tests (2026-12-01, service principal, no browser):** proxy authentication works
+  (`TOKEN_GLOBAL_PROXY`), connected-user DB link fails (ORA-01017), scheduler jobs of global users succeed - details
+  in "Limits".
+- **Token expiry:** a service-principal session was opened 2026-12-01 ~08:50 UTC with a token valid until 09:51
+  UTC and keeps a heartbeat until ~10:40 UTC - result to be added (`hb.log` in the container).
+- **Not yet tested:** group assignment and Conditional Access (P1 trial), 19c (seclab db19), Toad/DBeaver/MSTR
+  (Windows clients).
 
 ### Effort estimate
 

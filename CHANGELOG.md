@@ -16,6 +16,10 @@ versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   2026-11-30 on oradba-labs seclab db26 (26ai Free 23.26.3): browser login with MFA via SQLcl 26.3, exclusive
   and shared mapping, global role; Unified Audit `EXTERNAL_USERID` = Entra object ID (not the UPN),
   `GLOBAL_USERID` empty, `APPLICATION_ID` missing in 23.26.3
+  - Limits tests 2026-12-01 with a service principal (client credentials, token file): logon to the shared
+    schema, `SESSIONS_PER_USER` shared by all mapped identities (ORA-02391, audited), proxy authentication
+    (`TOKEN_GLOBAL_PROXY`), scheduler jobs of global users succeed, connected-user DB link fails (ORA-01017);
+    observation: SQLcl over the macOS Instant Client 23.26 (oci8) logged on with the browser flow
 - **tasks/open-work.md**: the one checkbox file of the repo, replaces `tasks/todo.md`. Holds what is still open
   from the removed state and plan files, checked against the code on 2026-11-23, plus the review-register findings
   worth scheduling
