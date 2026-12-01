@@ -3,7 +3,7 @@
 Supersedes `state-2026-11-30-entra.md` (git rm, last content `git show 6cd5fc2:tasks/state-2026-11-30-entra.md`).
 Eigener Strom neben `state-2026-11-24.md` (Hardening/MFA). Zweiter Park am selben Tag (Abschluss-Park).
 
-Naechster Schritt: SQL Developer Desktop mit Thick-Treiber im Detail testen (oradba-labs Backlog), danach OCI-IAM-Vortest.
+Naechster Schritt: OCI-IAM-Vortest mit SAML-Foederation (Weg B fuer Ping); SQL Developer Desktop Thick ist erledigt.
 
 ## Done this session (2026-11-30 / 2026-12-01)
 
@@ -14,7 +14,8 @@ Naechster Schritt: SQL Developer Desktop mit Thick-Treiber im Detail testen (ora
 - Lab-Tests, Evidence Zeilen 1-22 (oradba-labs `docs/evidence/entra-oauth-2026-12/`): Browser-Login, Mapping,
   Audit = Object-ID, Service Principal, Session Limit Shared Schema, Proxy, Scheduler, DB-Link, Token-Ablauf,
   Leaver (gesperrter Principal: altes Token loggt weiter ein), CDB$ROOT-Vererbung (nein), ID-Token (abgewiesen),
-  Data Pump (geht), macOS SQL*Plus (geht), SQL Developer Desktop (offen)
+  Data Pump (geht), macOS SQL*Plus (geht), SQL Developer Desktop 26.2 Thick (geht, jdbcoci 23.26.2,
+  oradba-labs `2f5a5db`; macOS: jspawnhelper ausfuehrbar, java.library.path in product.conf, TNS_ADMIN)
 - Doku nach oradba-labs: `docs/entra-oauth.md`, Evidence, Plan `tasks/plan-entra-setup-script.md`
 - Kunde (nur Kundenordner): Einschaetzung, Protokoll, Wunschliste an Christian, Mail an Janine (beide gesendet)
 - knowledge: beide Blogposts als Entwurf (Teil 1 publiziert 2026-12-08, Teil 2 2027-01-07); delphi: erste
@@ -27,7 +28,7 @@ Naechster Schritt: SQL Developer Desktop mit Thick-Treiber im Detail testen (ora
 | # | Was | Bis | Wer | Status |
 |---|---|---|---|---|
 | 1 | delphi: Nachtrag Evidence 16-22, dann Push nach Gate (4 Commits voraus), `prompts/delphi-entra-oauth-nachtrag.md` | 2026-12-03 | delphi-Session, Stefan (Gate) | offen |
-| 2 | SQL Developer Desktop Thick-Treiber Detailtest, oradba-labs `tasks/open-work.md`; Ergebnis an knowledge (Blog Teil 1 vor Publish 2026-12-08) | 2026-12-04 | Session + Stefan (GUI) | offen |
+| 2 | SQL Developer Desktop Thick-Treiber Detailtest (Evidence 22, oradba-labs `2f5a5db`), Ergebnis an knowledge und delphi | 2026-12-04 | Session + Stefan (GUI) | erledigt 2026-12-01 |
 | 3 | Status-Rueckfrage tkSE (Christian, Janine), nur falls keine Rueckmeldung | 2026-12-07 | Stefan | offen |
 | 4 | Blog Teil 1 gegenlesen, Screenshots, publizieren | 2026-12-08 | Stefan / knowledge | offen |
 | 5 | Key-Cache und Entra-Ausfall, oradba-labs | 2026-12-09 | Session | offen |
@@ -44,7 +45,6 @@ Naechster Schritt: SQL Developer Desktop mit Thick-Treiber im Detail testen (ora
 
 ## Open (P2)
 
-- [ ] SQL Developer Desktop Thick-Treiber Detailtest (oradba-labs, due: 2026-12-04)
 - [ ] Key-Cache und Entra-Ausfall (oradba-labs, due: 2026-12-09)
 - [ ] P2-Testversion Gruppen + Conditional Access (oradba-labs, due: 2026-12-16)
 
