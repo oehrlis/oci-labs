@@ -29,6 +29,9 @@ versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- **db19_engineering evidence**: records the Perl version of every home before and after a run
+  (`<phase>-<home>-perl.txt`, `absent: ...` when the home has none) - a toolbox team needs to know whether a patch
+  changes it (cpu-patch-tests, December 2026 CSPU)
 - **iam_mfa_oma / mfa_oma_setup** (MFA with OMA Push, verified 2026-11-23 on 26ai Free 23.26.x): the
   `db_mfa_config_commands` output now also prints `MFA_SENDER_EMAIL_DISPLAYNAME`, the
   `DBMS_CREDENTIAL.CREATE_CREDENTIAL('MFA_SMTP_CREDENTIAL$', ...)` template and the two wallet aliases. 26ai reads
