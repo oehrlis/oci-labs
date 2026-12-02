@@ -13,6 +13,11 @@ versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **tasks/open-work.md**: done 2026-11-26 / 2026-12-02 and removed - Data Safe demo lab destroyed, db26 stopped,
   v0.7.1 merged (PR #21) and tagged
 
+### Removed
+
+- `tasks/state-2026-11-24.md` - superseded by `tasks/state-2026-12-02.md` (PR #21 merged, v0.7.1 tagged; 19c MFA
+  carried over); last content in `37a7e45` (`git show 37a7e45:tasks/state-2026-11-24.md`)
+
 ## [0.7.1] - 2026-11-24
 
 Security hardening from the repo-audit register (22 open findings closed) plus the MFA fixes of 2026-11-23.
