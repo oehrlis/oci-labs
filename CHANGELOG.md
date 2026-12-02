@@ -21,6 +21,18 @@ Security hardening from the repo-audit register (22 open findings closed) plus t
   secret rules
 - **terraform/modules/windows_ad/README.md**: what the admin password exposure is and is not (metadata stays
   readable for the instance lifetime), the new variables, follow-up OCI Vault secret via instance principal
+- **docs/runbook-entra-oauth.md**: Oracle Database logon with Microsoft Entra ID OAuth2 tokens on 19c and 26ai -
+  prerequisites (19.18 floor, parameters, TCPS, outbound key fetch), Entra app registrations and mapping, client
+  matrix, limits (no SYS privileges, groups only via App Roles, audit identity open), comparison with Kerberos +
+  CMU, lab plan on seclab db26 with effort estimate, test-tenant guide (licence matrix Free/P1/P2, ways to a lab
+  tenant, premium time window, custom domain). Research status 2026-11-30, every statement sourced. Lab result
+  2026-11-30 on oradba-labs seclab db26 (26ai Free 23.26.3): browser login with MFA via SQLcl 26.3, exclusive
+  and shared mapping, global role; Unified Audit `EXTERNAL_USERID` = Entra object ID (not the UPN),
+  `GLOBAL_USERID` empty, `APPLICATION_ID` missing in 23.26.3
+  - Limits tests 2026-12-01 with a service principal (client credentials, token file): logon to the shared
+    schema, `SESSIONS_PER_USER` shared by all mapped identities (ORA-02391, audited), proxy authentication
+    (`TOKEN_GLOBAL_PROXY`), scheduler jobs of global users succeed, connected-user DB link fails (ORA-01017);
+    observation: SQLcl over the macOS Instant Client 23.26 (oci8) logged on with the browser flow
 - **tasks/open-work.md**: the one checkbox file of the repo, replaces `tasks/todo.md`. Holds what is still open
   from the removed state and plan files, checked against the code on 2026-11-23, plus the review-register findings
   worth scheduling
@@ -63,9 +75,17 @@ Security hardening from the repo-audit register (22 open findings closed) plus t
 - Em dashes replaced by hyphens in `docs/runbook-mfa-oma.md`, `docs/spec-iam-mfa-oma.md` and
   `terraform/envs/ad-cmu-test/main.tf` (RA-oci-labs-040/041); the one in `terraform/modules/iam_mfa_oma/README.md`
   went with `07c0f5e` (RA-oci-labs-042)
+- **oracle_db_native / dsdemo-verify**: `make dsdemo-verify` failed at "Assert the run-time secrets" although the
+  verify checks need neither the SYS password nor the Data Safe secret (helpers use `/ as sysdba`). `main.yml`
+  imports `assert_vars.yml` with `tags: always`, and import tags are inherited, so the task's own tags never
+  filtered it. The assert now runs only when `ansible_run_tags` contains one of `oradb_secret_tags` (`all`,
+  `install`, `databases`, `ds_prereqs`); every other run prints which tags skipped it
 
 ### Changed
 
+- **db19_engineering evidence**: records the Perl version of every home before and after a run
+  (`<phase>-<home>-perl.txt`, `absent: ...` when the home has none) - a toolbox team needs to know whether a patch
+  changes it (cpu-patch-tests, December 2026 CSPU)
 - **iam_mfa_oma / mfa_oma_setup** (MFA with OMA Push, verified 2026-11-23 on 26ai Free 23.26.x): the
   `db_mfa_config_commands` output now also prints `MFA_SENDER_EMAIL_DISPLAYNAME`, the
   `DBMS_CREDENTIAL.CREATE_CREDENTIAL('MFA_SMTP_CREDENTIAL$', ...)` template and the two wallet aliases. 26ai reads
@@ -92,6 +112,10 @@ Security hardening from the repo-audit register (22 open findings closed) plus t
 
 - `terraform/envs/site2site-udm/` (RA-oci-labs-033) - a one-line README placeholder without IaC; the site-to-site
   VPN lives in deep-thought. Last content in `67e0f53` (`git show 67e0f53:terraform/envs/site2site-udm/README.md`)
+- **tasks/state-2026-11-30-entra.md**: superseded by `tasks/state-2026-12-01-entra.md` (same stream); last content
+  `git show 6cd5fc2:tasks/state-2026-11-30-entra.md`
+- **docs/runbook-entra-oauth.md**: moved to oradba-labs `docs/entra-oauth.md` (the lab lives there), evidence in
+  `docs/evidence/entra-oauth-2026-12/`; last content in oci-labs `git show d905ba4:docs/runbook-entra-oauth.md`
 - `tasks/state-2026-11-23.md` - resume card superseded by `tasks/state-2026-11-24.md` (MFA demo done), open points
   moved there or already in `tasks/open-work.md`; last content in `c16c536`
   (`git show c16c536:tasks/state-2026-11-23.md`)
