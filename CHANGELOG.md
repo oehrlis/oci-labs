@@ -6,6 +6,11 @@ versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- **tasks/lessons.md**: new section CI - check that `ci` ran on the PR head and on the merge commit,
+  start a missing run with `gh workflow run` (PR #21, 2026-12-02)
+
 ## [0.7.1] - 2026-11-24
 
 Security hardening from the repo-audit register (22 open findings closed) plus the MFA fixes of 2026-11-23.
