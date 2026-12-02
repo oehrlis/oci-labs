@@ -4,11 +4,11 @@
 # ------------------------------------------------------------------------------
 # Name.......: tasks/evidence.yml
 # Author.....: Stefan Oehrli (oes) stefan.oehrli@oradba.ch
-# Date.......: 2026.10.24
-# Version....: v0.1.1
+# Date.......: 2026.12.02
+# Version....: v0.1.2
 # Purpose....: Collect the evidence of one run for the analysis and fetch it to
 #              ansible/reports/<host>/<run>/ (db19_evidence_phase: before | after).
-# Notes......: before  run marker, opatch lspatches + lsinventory of every home
+# Notes......: before  run marker, opatch lspatches + lsinventory + perl -v of every home
 #              after   the same again, the AutoUpgrade job logs, the sqlpatch /
 #                      datapatch logs and the alert log since the marker, the
 #                      cputest report and snapshots - then everything is fetched
@@ -66,6 +66,12 @@
       out="{{ db19_evidence_dir }}/{{ db19_evidence_phase }}-$tag"
       "$h/OPatch/opatch" lspatches -oh "$h" > "$out-lspatches.txt" 2>&1 || true
       "$h/OPatch/opatch" lsinventory -oh "$h" > "$out-lsinventory.txt" 2>&1 || true
+      # Perl of the home: a toolbox team asks whether a patch changes it (2026-12)
+      if [[ -x "$h/perl/bin/perl" ]]; then
+        "$h/perl/bin/perl" -e 'print "$^V\n"' > "$out-perl.txt" 2>&1 || true
+      else
+        echo "absent: $h/perl/bin/perl" > "$out-perl.txt"
+      fi
       echo "recorded: $h"
     executable: /bin/bash
   environment:
