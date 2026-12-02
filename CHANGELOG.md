@@ -10,6 +10,8 @@ versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - **tasks/lessons.md**: new section CI - check that `ci` ran on the PR head and on the merge commit,
   start a missing run with `gh workflow run` (PR #21, 2026-12-02)
+- **tasks/open-work.md**: done 2026-11-26 / 2026-12-02 and removed - Data Safe demo lab destroyed, db26 stopped,
+  v0.7.1 merged (PR #21) and tagged
 
 ## [0.7.1] - 2026-11-24
 
