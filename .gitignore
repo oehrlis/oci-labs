@@ -48,3 +48,9 @@ ansible/reports/
 .claude/worktrees/
 .claude/settings.local.json
 .claude/settings.json
+# worknotes: private, not in the public repo (aitk repo worknotes)
+tasks
+CLAUDE.local.md
+.claude/aitk.toml
+prompts/
+.mcp.json
