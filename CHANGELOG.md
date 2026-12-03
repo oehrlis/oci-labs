@@ -6,7 +6,19 @@ versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Security
+
+- **History rewritten 2026-12-03** (git filter-repo, all commits and tags): working notes under `tasks/` removed
+  from every commit (now kept outside the repo), the expired PAR URL, tenancy OCIDs, the object storage namespace and
+  an API key fingerprint replaced by placeholders, commit identities moved to the GitHub noreply address. Commit
+  hashes changed - re-clone instead of pulling. `git show <hash>:tasks/...` references below no longer resolve
+- **.gitleaks.toml**: the commit allowlists for the accepted history findings (RA-oci-labs-001 to -003) removed -
+  the findings are gone from the history, the full-history scan passes without them
+
 ### Changed
+
+- Company-specific wording in comments and docs ("security standards", monitoring) replaced by neutral terms
+  (security baseline, tenancy monitoring)
 
 - **tasks/lessons.md**: new section CI - check that `ci` ran on the PR head and on the merge commit,
   start a missing run with `gh workflow run` (PR #21, 2026-12-02)
