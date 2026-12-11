@@ -17,6 +17,7 @@
 # Modified...:
 # 2026.06.26 oehrli - initial version
 # 2026.11.24 oehrli - ad-lab pinned to a commit + SHA-256, NSG source CIDRs
+# 2026.12.11 oehrli - optional Shielded Instance, explicit AD functional level
 # ------------------------------------------------------------------------------
 
 # ------------------------------------------------------------------------------
@@ -29,6 +30,8 @@ locals {
 
   netbios_name = upper(split(".", var.domain_name)[0])
 
+  platform_type = startswith(var.shape, "VM.Standard.E") ? "AMD_VM" : "INTEL_VM"
+
   cloud_init = templatefile("${path.module}/templates/windows_ad-cloudinit.yaml.tftpl", {
     admin_password_b64 = base64encode(var.admin_password_secret)
     domain_name        = var.domain_name
@@ -37,6 +40,7 @@ locals {
     lab_name_core      = var.lab_name_core
     ad_lab_ref         = var.ad_lab_scripts_ref
     ad_lab_sha256      = var.ad_lab_scripts_sha256
+    ad_domain_mode     = var.ad_domain_mode
   })
 }
 
@@ -79,7 +83,23 @@ resource "oci_core_instance" "windows_ad" {
 
   is_pv_encryption_in_transit_enabled = true
 
+  # Shielded Instance: the platform type has to match the shape family
+  # (VM.Standard.E* = AMD_VM, VM.Standard3/2 = INTEL_VM); WS2022 images are UEFI_64.
+  dynamic "platform_config" {
+    for_each = var.shielded_instance ? [1] : []
+    content {
+      type                               = local.platform_type
+      is_secure_boot_enabled             = true
+      is_trusted_platform_module_enabled = true
+      is_measured_boot_enabled           = true
+    }
+  }
+
   lifecycle {
+    precondition {
+      condition     = !var.shielded_instance || can(regex("^VM\\.Standard(\\.E[3-6]|[23])\\.Flex$", var.shape))
+      error_message = "shielded_instance needs a VM.Standard.E3-E6.Flex or VM.Standard2/3.Flex shape."
+    }
     ignore_changes = [source_details[0].source_id]
   }
 

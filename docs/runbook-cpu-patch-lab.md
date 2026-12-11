@@ -336,6 +336,16 @@ fails to parse the plain-text body as JSON (`Unexpected char 73`, the `I` of
 `Internal Server Error`) and surfaces a service outage as a configuration error.
 The full trace is in `<log_dir>/cfgtoollogs/patch/auto/aru/ous.log`.
 
+Update 2026-12-11 (from the cpu-patch-tests AutoUpgrade findings, no new measurement here): the
+HTTP 500 no longer holds as stated. On 2026-11-11 a 19c download with gold image for
+`RU:19.32,JDK,OPATCH,OJVM,DPBP` went through the Update Advisor and delivered
+`db_goldimage_19_32_<ts>.zip` - but with RU 19.33 + OCW 19.33 inside, no OJVM/JDK/DPBP, and
+`create_home` then failed with `Unable to find any Gold Image containing the requested patches`.
+Since AutoUpgrade 26.7.2 (build 2026-11-11) adds the MRP to a gold-image
+request automatically, the name of a gold image does not tell which RU and MRP it holds. The
+lab defaults below stay: a downloaded 19c gold image is not a reliable base for a pinned RU. The
+next measurement is the CPU lab run of the December CSPU (cpu-patch-tests).
+
 Consequences for the lab:
 
 - every **download** job pins `gold_image=NO` - with `AUTO` the job dies at
@@ -344,7 +354,8 @@ Consequences for the lab:
   `UpdaterInfoPerPrefix{latestVersion='N/A'}`, AutoUpgrade shrugs and validates
   the staged base image instead
 - `db19_try_gold_image` is `false` - for 19c a gold-image download is a
-  guaranteed failed run. Flip it to `true` once Oracle fixes the endpoint
+  guaranteed failed run (2026-08) or a gold image with a different RU than requested (2026-11).
+  Flip it to `true` only after a run shows the requested RU inside the image
 
 Until then, stage `LINUX.X64_193000_db_home.zip` via `db_base_image_url`. The
 file already exists in the tenancy - bucket `orarepo`, namespace

@@ -17,6 +17,11 @@ versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **windows_ad**: `shielded_instance` (default `false`) launches the DC with Secure Boot, TPM and Measured Boot,
+  platform type from the shape family, precondition on the shape - needed for LSA Protection tests with UEFI
+  lock. `envs/ad-cmu-test` passes it as `windows_shielded_instance`
+- **windows_ad**: `ad_domain_mode` (default `WinThreshold`) sets the forest and domain functional level
+  explicitly; the bootstrap passed `Default` before. `envs/ad-cmu-test` passes it through
 - **Collection lab test, Data Guard part**: `make cpu-lab-coll STEP=dg` builds a physical standby `CPUDBS`
   (`CPUDB_S`) of `CPUDB` on the same host - RMAN duplicate from active database plus broker configuration `lab_dg`
   (`ansible/playbooks/files/lab-dg-standby.sh`, lab only, idempotent, SYS password via environment and stdin).
@@ -29,6 +34,9 @@ versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `zip` (0.6.4 stops `create_home` without it; collection 0.2.1 carries the fix), profile `2026-10_db19_linux`
   (19.32 -> 19.33 instead of 19.31 -> 19.32, which AutoUpgrade no longer serves); runbook with the Data Guard
   sequence and pass criteria
+- **docs/runbook-cpu-patch-lab.md**, **docs/datasafe-demo.md**: the statement "19c gold image via the Update
+  Advisor = HTTP 500" reconciled with the November 2026 behaviour (a gold image is delivered, with a different RU
+  than requested); lab defaults unchanged
 - Company-specific wording in comments and docs ("security standards", monitoring) replaced by neutral terms
   (security baseline, tenancy monitoring)
 

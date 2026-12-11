@@ -394,8 +394,9 @@ Gegen odb_datasafe 1.2.1 offline geprueft (OCI CLI durch einen Stub ersetzt, nul
 - **Subnet-Security-List** des core-Moduls erlaubt weiterhin DNS, NTP, HTTP 80 und HTTPS 443 ausgehend; Security
   Lists und NSGs wirken als Vereinigung. Die NSG des Hosts erlaubt nur 443 und VCN-intern - MOS, yum, GitHub und
   Data Safe laufen alle ueber 443.
-- **AutoUpgrade und 19c-Gold-Images:** fuer `target_version=19` antwortet der Oracle Update Advisor mit HTTP 500
-  (siehe `db19_engineering`), deshalb Basis-Image plus RU. 26ai ist davon nicht betroffen.
+- **AutoUpgrade und 19c-Gold-Images:** fuer `target_version=19` antwortete der Oracle Update Advisor im August 2026
+  mit HTTP 500; seit November liefert er ein Gold Image, aber mit einem anderen RU als angefragt (Runbook CPU-Lab,
+  Abschnitt "The Oracle 19c base image"). Deshalb weiter Basis-Image plus RU. 26ai ist davon nicht betroffen.
 
 ## Offen
 

@@ -59,6 +59,12 @@ assign_windows_public_ip     = false
 # ad_lab_scripts_ref    = "3b152c02c12a5d0b9c94f0cef98e877d616c1d54"
 # ad_lab_scripts_sha256 = "8d7ebbf3855e83341aa7cd498185f1396ac1f96afd6dc057c0ab5d19bd2e5c8f"
 
+# Shielded Instance (Secure Boot, TPM, Measured Boot) - needed to test LSA
+# Protection with UEFI lock; module default false. AD functional level, module
+# default WinThreshold (Windows Server 2016).
+# windows_shielded_instance = true
+# ad_domain_mode            = "WinThreshold"
+
 # VPN / DRG - site-to-site IPSec
 drg_id = "ocid1.drg.oc1.eu-zurich-1.xxx"
 home_cidrs = [
