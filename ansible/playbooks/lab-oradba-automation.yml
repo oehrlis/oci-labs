@@ -18,6 +18,10 @@
 #                make cpu-lab-coll STEP=home BASTION=1
 #                make cpu-lab-coll STEP=apply BASTION=1
 #                make cpu-lab-coll-rollback MODE=restore BASTION=1
+#              Data Guard part (standby on the same host, then the same steps
+#              with both databases):
+#                make cpu-lab-coll STEP=dg BASTION=1
+#                make cpu-lab-coll STEP=apply BASTION=1 ANSIBLE_EXTRA="-e lab_coll_dg=true"
 #              Variables: inventories/cpu-patch-test/group_vars/.
 #              Runbook: docs/runbook-oradba-automation-lab.md
 # Reference..: https://github.com/oehrlis/oradba-ansible
@@ -58,6 +62,60 @@
   ansible.builtin.import_playbook: oradba.automation.patch_apply
   tags:
     - apply
+
+# 'never': the standby is built only when asked for by tag. Lab preparation for
+# the Data Guard part, not a collection feature: RMAN duplicate plus broker in
+# files/lab-dg-standby.sh, on the same host from the base home. Run it after
+# the standalone part, with CPUDB back on the base home (rollback mode home).
+- name: Lab Data Guard - physical standby of CPUDB on the same host
+  hosts: cpu_patch_hosts
+  gather_facts: false
+  tags:
+    - never
+    - dg
+  tasks:
+    - name: Register the standby in oratab (root, the owner cannot write it)
+      become: true
+      ansible.builtin.lineinfile:
+        path: /etc/oratab
+        regexp: "^{{ lab_coll_standby_sid }}:"
+        line: "{{ lab_coll_standby_sid }}:{{ oracle_home_base }}:N"
+        state: present
+
+    - name: Copy the standby script
+      become: true
+      ansible.builtin.copy:
+        src: files/lab-dg-standby.sh
+        dest: "{{ lab_coll_dg_script }}"
+        owner: oracle
+        group: oinstall
+        mode: "0750"
+
+    # Password through the environment, never in argv; the script hands it to
+    # rman and dgmgrl on stdin. The duplicate of the lab database takes about
+    # 15-30 min.
+    - name: Build the standby and the broker configuration
+      become: true
+      become_user: oracle
+      ansible.builtin.command:
+        argv:
+          - "{{ lab_coll_dg_script }}"
+          - --primary
+          - "{{ oracle_sid }}"
+          - --standby
+          - "{{ lab_coll_standby_sid }}"
+          - --standby-unique
+          - "{{ lab_coll_standby_unique }}"
+      environment:
+        DG_SYS_PASSWORD: "{{ db19_sys_password }}"
+      async: 7200
+      poll: 30
+      register: lab_coll_dg_build
+      changed_when: "'nothing to build' not in lab_coll_dg_build.stdout"
+
+    - name: Show the standby build
+      ansible.builtin.debug:
+        var: lab_coll_dg_build.stdout_lines
 
 # 'never': a rollback runs only when asked for by tag, never as part of a
 # plain run of this playbook.
@@ -112,3 +170,32 @@
         msg: >-
           {{ ['oratab: ' ~ (lab_coll_oratab.stdout or 'no entry for ' ~ oracle_sid)]
              + (lab_coll_state.stdout_lines | default([])) }}
+
+    # Data Guard part only: roles, lag and MRP of both databases (read-only)
+    - name: Look for the standby script
+      ansible.builtin.stat:
+        path: "{{ lab_coll_dg_script }}"
+      register: lab_coll_dg_script_stat
+
+    - name: Report the Data Guard state
+      become: true
+      become_user: oracle
+      ansible.builtin.command:
+        argv:
+          - "{{ lab_coll_dg_script }}"
+          - --check
+          - --primary
+          - "{{ oracle_sid }}"
+          - --standby
+          - "{{ lab_coll_standby_sid }}"
+          - --standby-unique
+          - "{{ lab_coll_standby_unique }}"
+      register: lab_coll_dg_state
+      changed_when: false
+      failed_when: false
+      when: lab_coll_dg_script_stat.stat.exists
+
+    - name: Show the Data Guard state
+      ansible.builtin.debug:
+        var: lab_coll_dg_state.stdout_lines
+      when: lab_coll_dg_script_stat.stat.exists

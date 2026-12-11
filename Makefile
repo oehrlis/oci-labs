@@ -244,7 +244,7 @@ lint-markdown: ## Lint markdown files with markdownlint
 lint-shell: ## Lint shell scripts with shellcheck
 	@[[ -n "$(SHELLCHECK)" ]] || \
 	  { echo "❌ shellcheck not found. Install: brew install shellcheck"; exit 1; }
-	$(Q)find "$(TOOLS_DIR)" bootstrap demos -type f -name "*.sh" -print0 2>/dev/null | \
+	$(Q)find "$(TOOLS_DIR)" bootstrap demos ansible/playbooks/files -type f -name "*.sh" -print0 2>/dev/null | \
 		xargs -0 -r "$(SHELLCHECK)" -x -S warning
 	$(Q)"$(SHELLCHECK)" -x -S warning "$(TOOLS_DIR)"/git-hooks/*
 
@@ -762,7 +762,8 @@ COLL_PLAYBOOK := playbooks/lab-oradba-automation.yml
 # Second inventory source: only the collection variables, see its header.
 COLL_INVENTORY_VARS := inventories/cpu-patch-test
 COLL_INVENTORY_ARGS := -i "$(CPU_INVENTORY)" -i "$(COLL_INVENTORY_VARS)"
-COLL_STEPS    := setup download home apply verify
+# dg = lab standby of CPUDB on the same host (files/lab-dg-standby.sh), only on request
+COLL_STEPS    := setup download home apply verify dg
 # Profiles come from the sibling cpu-patch-tests checkout (read-only). Exported
 # so the group_vars lookup resolves the same path for playbook and ad-hoc runs.
 CPU_PATCH_TESTS_DIR ?= $(abspath $(CURDIR)/../cpu-patch-tests)
@@ -789,14 +790,15 @@ cpu-lab-coll-check: guard-ansible guard-cpu-env ## Offline check of the collecti
 	    'profile_file': patch_download_profiles[0], \
 	    'profile_file_exists': patch_download_profiles[0] is file, \
 	    'databases': oradba_patch_databases, \
+	    'dg': lab_coll_dg, \
 	    'listeners': oracle_home_switch_listeners } }}"
 
 .PHONY: cpu-lab-coll
-cpu-lab-coll: $(BASTION_DEP) guard-ansible guard-cpu-env ## Run one collection step: make cpu-lab-coll STEP=setup|download|home|apply|verify
+cpu-lab-coll: $(BASTION_DEP) guard-ansible guard-cpu-env ## Run one collection step: make cpu-lab-coll STEP=setup|download|home|apply|verify|dg
 	@[[ " $(COLL_STEPS) " == *" $(STEP) "* ]] || \
 	  { echo "❌ STEP must be one of: $(COLL_STEPS)"; exit 1; }
-	$(Q)if [[ "$(STEP)" == "setup" || "$(STEP)" == "download" ]]; then \
-	    [[ -n "$(OP)" ]] || { echo "❌ STEP=$(STEP) needs the MOS keystore - 1Password CLI not found"; exit 1; }; \
+	$(Q)if [[ "$(STEP)" == "setup" || "$(STEP)" == "download" || "$(STEP)" == "dg" ]]; then \
+	    [[ -n "$(OP)" ]] || { echo "❌ STEP=$(STEP) needs the lab secrets (MOS keystore, SYS password) - 1Password CLI not found"; exit 1; }; \
 	    $(cpu_lab_ansible_secrets); \
 	    vars_arg=(-e @"$$vars_file"); \
 	  else \

@@ -29,24 +29,37 @@ ansible_ssh_common_args: >-
   -o LogLevel=ERROR
 
 # -- Engine -------------------------------------------------------------------
-# Collection v0.2.0 defaults to engine 0.6.0. 0.6.1 carries the three fixes the
-# collection's own molecule run found (#5 gettext/expect, #6 dry-run output,
-# #7 --groups-standard) - test the pair that goes into the production patch window.
-odb_autoupgrade_install_version: "0.6.1"
-odb_autoupgrade_install_sha256: 198fbc48fe56d53920aae6e5f5954f26f214f42343409a091efce4bfad37bc8b
+# Collection v0.2.0 defaults to engine 0.6.0. Test the engine that goes into the
+# production patch window: 0.6.4 (decision 2026-12-11; sha256 of the published
+# asset). 0.6.4 stops create_home without zip, which the v0.2.0 package list
+# lacks - the list below is the one of collection 0.2.1, drop it with 0.2.1.
+odb_autoupgrade_install_version: "0.6.4"
+odb_autoupgrade_install_sha256: 6da75fd5cd90f30f356ad78664eee64c7de60c970700ef88eed12deffc45c09e
+odb_autoupgrade_install_packages:
+  - java-11-openjdk-headless
+  - expect
+  - gettext
+  - acl
+  - tar
+  - gzip
+  - zip
+  - unzip
+  - curl
 
 # -- Download host and profile -------------------------------------------------
 # A single-host lab is its own download host; no patch_stage needed.
 oradba_download_host: true
 
-# Profile data belongs to cpu-patch-tests (rule 5). 2026-09_db19_linux is
-# RU 19.32 + MRP - a level the lab has run before, so a failure points at the
-# collection and not at a new RU. Override CPU_PATCH_TESTS_DIR for another
-# checkout location; the default is the sibling repository.
+# Profile data belongs to cpu-patch-tests (rule 5). 2026-10_db19_linux is
+# RU 19.33 (CPU 2026-10) on a 19.32 base (db_base_ru) - the path the lab has
+# run in the October cycle, so a failure points at the collection and not at a
+# new RU. AutoUpgrade serves only the current and the previous RU: 19.33 stays
+# downloadable until the CPU of 2027-01-19. Override CPU_PATCH_TESTS_DIR for
+# another checkout location; the default is the sibling repository.
 oradba_lab_profiles_dir: >-
   {{ lookup('ansible.builtin.env', 'CPU_PATCH_TESTS_DIR',
             default=playbook_dir ~ '/../../../cpu-patch-tests') }}/profiles
-oradba_patch_profile: 2026-09_db19_linux
+oradba_patch_profile: 2026-10_db19_linux
 patch_download_profiles:
   - "{{ oradba_lab_profiles_dir }}/{{ oradba_patch_profile }}.profile"
 
@@ -60,11 +73,24 @@ autoupgrade_keystore_password: "{{ db19_autoupgrade_keystore_password }}"
 # -- Database -----------------------------------------------------------------
 # CPUDB runs from the lab's base home. source_home is explicit so the rollback
 # finds the previous home even if the switch record is lost. The collection
-# names its target home itself (product/19.32.0.0) - it cannot collide with the
+# names its target home itself (product/19.33.0.0) - it cannot collide with the
 # lab role's product/<RU>/dbhome_1 homes.
-oradba_patch_databases:
-  - sid: "{{ oracle_sid }}"
-    source_home: "{{ oracle_home_base }}"
+#
+# Data Guard part: the standby built by the tag dg (files/lab-dg-standby.sh)
+# runs on the same host from the same base home. -e lab_coll_dg=true adds it,
+# so patch_apply switches it in phase standby before CPUDB in phase primary.
+lab_coll_dg: false
+lab_coll_standby_sid: "{{ oracle_sid }}S"
+lab_coll_standby_unique: "{{ oracle_sid }}_S"
+lab_coll_dg_script: "{{ oracle_base }}/local/lab/lab-dg-standby.sh"
+lab_coll_primary_db:
+  sid: "{{ oracle_sid }}"
+  source_home: "{{ oracle_home_base }}"
+lab_coll_standby_db:
+  sid: "{{ lab_coll_standby_sid }}"
+  source_home: "{{ oracle_home_base }}"
+oradba_patch_databases: >-
+  {{ [lab_coll_primary_db] + ([lab_coll_standby_db] if lab_coll_dg | bool else []) }}
 
 # The lab keeps listener.ora and tnsnames.ora in <home>/network/admin (no
 # central TNS_ADMIN), so the switch exercises the network file copy path.

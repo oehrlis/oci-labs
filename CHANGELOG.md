@@ -15,8 +15,20 @@ versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **.gitleaks.toml**: the commit allowlists for the accepted history findings (RA-oci-labs-001 to -003) removed -
   the findings are gone from the history, the full-history scan passes without them
 
+### Added
+
+- **Collection lab test, Data Guard part**: `make cpu-lab-coll STEP=dg` builds a physical standby `CPUDBS`
+  (`CPUDB_S`) of `CPUDB` on the same host - RMAN duplicate from active database plus broker configuration `lab_dg`
+  (`ansible/playbooks/files/lab-dg-standby.sh`, lab only, idempotent, SYS password via environment and stdin).
+  `-e lab_coll_dg=true` adds the standby to `oradba_patch_databases`; the state report shows roles, lag and MRP.
+  `lint-shell` also checks `ansible/playbooks/files/`
+
 ### Changed
 
+- **Collection lab test** (`inventories/cpu-patch-test`, runbook): engine 0.6.4 instead of 0.6.1, package list with
+  `zip` (0.6.4 stops `create_home` without it; collection 0.2.1 carries the fix), profile `2026-10_db19_linux`
+  (19.32 -> 19.33 instead of 19.31 -> 19.32, which AutoUpgrade no longer serves); runbook with the Data Guard
+  sequence and pass criteria
 - Company-specific wording in comments and docs ("security standards", monitoring) replaced by neutral terms
   (security baseline, tenancy monitoring)
 
