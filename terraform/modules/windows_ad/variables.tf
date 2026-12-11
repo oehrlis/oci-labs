@@ -14,6 +14,7 @@
 # Modified...:
 # 2026.06.26 oehrli - initial version
 # 2026.11.24 oehrli - vcn_cidr, allowed_cidrs, ad_lab_scripts_ref/_sha256
+# 2026.12.11 oehrli - shielded_instance, ad_domain_mode
 # ------------------------------------------------------------------------------
 
 variable "compartment_ocid" {
@@ -150,6 +151,25 @@ variable "admin_password_secret" {
   type        = string
   sensitive   = true
   description = "Administrator password for the Windows instance. Pass via TF_VAR or op run -- terraform apply."
+}
+
+variable "shielded_instance" {
+  type        = bool
+  description = "Launch as Shielded Instance (Secure Boot, TPM, Measured Boot). Needed to test LSA Protection with UEFI lock (RunAsPPL 1). Changing it replaces the instance."
+  default     = false
+  nullable    = false
+}
+
+variable "ad_domain_mode" {
+  type        = string
+  description = "Forest and domain functional level passed to Install-ADDSForest. WinThreshold = Windows Server 2016, the highest level of Windows Server 2022."
+  default     = "WinThreshold"
+  nullable    = false
+
+  validation {
+    condition     = contains(["Win2008R2", "Win2012", "Win2012R2", "WinThreshold"], var.ad_domain_mode)
+    error_message = "ad_domain_mode must be one of Win2008R2, Win2012, Win2012R2, WinThreshold."
+  }
 }
 
 # --- EOF ----------------------------------------------------------------------

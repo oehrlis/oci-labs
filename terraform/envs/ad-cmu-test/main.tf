@@ -130,6 +130,9 @@ module "windows_ad" {
 
   ad_lab_scripts_ref    = var.ad_lab_scripts_ref
   ad_lab_scripts_sha256 = var.ad_lab_scripts_sha256
+
+  shielded_instance = var.windows_shielded_instance
+  ad_domain_mode    = var.ad_domain_mode
 }
 
 # ---------------------------------------------------------------------------

@@ -28,6 +28,8 @@ Home or VPN networks routed via the DRG are already allowed by the Security List
 | `ad_lab_scripts_ref` | string | pinned commit | Full 40-character commit SHA of ad-lab. Branch names are rejected. |
 | `ad_lab_scripts_sha256` | string | hash of the pinned archive | SHA-256 of the archive for that commit; `""` skips the check. |
 | `admin_password_secret` | string | - | Administrator password, sensitive. Pass via `TF_VAR_admin_password_secret`. |
+| `shielded_instance` | bool | `false` | Shielded Instance: Secure Boot, TPM, Measured Boot. Changing it replaces the instance. |
+| `ad_domain_mode` | string | `WinThreshold` | Forest and domain functional level for `Install-ADDSForest` (`WinThreshold` = 2016). |
 
 <!-- markdownlint-restore -->
 
@@ -59,6 +61,16 @@ curl -sL "https://github.com/oehrlis/ad-lab/archive/${sha}.zip" | shasum -a 256
   phase 2 fails, the file keeps the password for a re-run - remove it by hand once done.
 - Known residue outside this module: the pinned ad-lab `01_install_ad_role.ps1` logs the
   password at DEBUG level (hidden unless debug logging is switched on) - to be fixed in ad-lab.
+
+## Shielded Instance for LSA Protection tests
+
+LSA Protection with UEFI lock (`RunAsPPL = 1`) only holds on a machine with UEFI and Secure Boot.
+`shielded_instance = true` adds a `platform_config` with Secure Boot, TPM and Measured Boot. The
+platform type follows the shape family (`VM.Standard.E*` = `AMD_VM`, `VM.Standard3/2` =
+`INTEL_VM`). Checked read-only in eu-zurich-1 on 2026-12-11: `VM.Standard.E4.Flex`,
+`VM.Standard.E5.Flex` and `VM.Standard3.Flex` allow all three options, and every Windows Server
+2022 platform image there boots `UEFI_64`. The option is fixed at launch - switching it replaces
+the instance.
 
 ### Follow-up: password from OCI Vault
 

@@ -14,6 +14,7 @@
 # Modified...:
 # 2026.06.26 oehrli - initial version
 # 2026.11.24 oehrli - windows_ad_allowed_cidrs, ad_lab_scripts_ref/_sha256
+# 2026.12.11 oehrli - windows_shielded_instance, ad_domain_mode
 # ------------------------------------------------------------------------------
 
 # -----------------------------------------------------------------------------
@@ -176,6 +177,18 @@ variable "ad_lab_scripts_ref" {
 variable "ad_lab_scripts_sha256" {
   type        = string
   description = "Expected SHA-256 of the ad-lab archive for ad_lab_scripts_ref. Null keeps the module default."
+  default     = null
+}
+
+variable "windows_shielded_instance" {
+  type        = bool
+  description = "Launch the DC as Shielded Instance (Secure Boot, TPM, Measured Boot) for LSA Protection tests with UEFI lock. Null keeps the module default (false)."
+  default     = null
+}
+
+variable "ad_domain_mode" {
+  type        = string
+  description = "Forest and domain functional level (WinThreshold = 2016). Null keeps the module default (WinThreshold)."
   default     = null
 }
 

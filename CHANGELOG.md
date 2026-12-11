@@ -15,7 +15,19 @@ versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **.gitleaks.toml**: the commit allowlists for the accepted history findings (RA-oci-labs-001 to -003) removed -
   the findings are gone from the history, the full-history scan passes without them
 
+### Added
+
+- **windows_ad**: `shielded_instance` (default `false`) launches the DC with Secure Boot, TPM and Measured Boot,
+  platform type from the shape family, precondition on the shape - needed for LSA Protection tests with UEFI
+  lock. `envs/ad-cmu-test` passes it as `windows_shielded_instance`
+- **windows_ad**: `ad_domain_mode` (default `WinThreshold`) sets the forest and domain functional level
+  explicitly; the bootstrap passed `Default` before. `envs/ad-cmu-test` passes it through
+
 ### Changed
+
+- **docs/runbook-cpu-patch-lab.md**, **docs/datasafe-demo.md**: the statement "19c gold image via the Update
+  Advisor = HTTP 500" reconciled with the November 2026 behaviour (a gold image is delivered, with a different RU
+  than requested); lab defaults unchanged
 
 - Company-specific wording in comments and docs ("security standards", monitoring) replaced by neutral terms
   (security baseline, tenancy monitoring)
