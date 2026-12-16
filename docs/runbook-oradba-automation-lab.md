@@ -3,7 +3,7 @@
 Lab test of the Ansible collection
 [`oradba.automation`](https://github.com/oehrlis/oradba-ansible) against the real
 database `CPUDB` of the `cpu-patch-test` lab - first alone, then as the primary
-of a physical standby on the same host. Collection v0.2.0 ships the roles
+of a physical standby on the same host. Collection v0.2.0 shipped the roles
 `oracle_home_switch` and `oracle_home_rollback`, which so far have only run
 against molecule stubs with the engine in dry-run mode. This test runs them
 against real databases before the production patch window.
@@ -14,7 +14,7 @@ collection brings its own tree on the host, so the two do not touch each other:
 <!-- markdownlint-disable MD013 MD060 -->
 | | Lab role `db19_engineering` | Collection `oradba.automation` |
 | --- | --- | --- |
-| AutoUpgrade | `/opt/autoupgrade/autoupgrade.jar`, plain `java -jar` | engine `odb_autoupgrade` 0.6.4 under `/u00/app/oracle/local/odb_autoupgrade` |
+| AutoUpgrade | `/opt/autoupgrade/autoupgrade.jar`, plain `java -jar` | engine `odb_autoupgrade` 0.6.5 under `/u00/app/oracle/local/odb_autoupgrade` |
 | Log directory | `/u00/app/oracle/cfgtoollogs/autoupgrade` | below the engine base |
 | Homes | `product/<RU>/dbhome_1` | `product/<RU>.0.0` |
 | Patch list | `db19_patch_list_*` in the role | profile from `cpu-patch-tests/profiles/` |
@@ -28,7 +28,7 @@ AutoUpgrade job").
 
 ## What is under test
 
-- `site_setup`: groups and GIDs, user, layout, engine 0.6.4 pinned by sha256, MOS
+- `site_setup`: groups and GIDs, user, layout, engine 0.6.5 pinned by sha256, MOS
   keystore
 - `patch_download`: profile `2026-10_db19_linux` (RU 19.33 + OJVM + OPatch +
   DPBP, gold image), pin file, verification
@@ -45,9 +45,11 @@ path of the October CPU cycle, so a failure points at the collection rather than
 at a new Release Update. AutoUpgrade serves only the current and the previous RU:
 19.33 stays downloadable until the CPU of 2027-01-19.
 
-The engine is 0.6.4, not the collection default 0.6.0 (group_vars). 0.6.4 stops
-`create_home` without `zip`, which the v0.2.0 package list does not install; the
-group_vars carry the package list of collection 0.2.1 until that is released.
+The test runs collection 0.2.1 as released (`COLL_VERSION`), with its own
+engine pin 0.6.5 and package list - no engine override in the group_vars. The
+switch and rollback roles are unchanged since v0.2.0; 0.2.1 adds the engine pin,
+the package `zip` (needed by `create_home`) and `oradba_patch_restoration` (left
+empty here: Enterprise Edition keeps the AutoUpgrade default).
 
 ## Prerequisites
 
@@ -63,7 +65,7 @@ group_vars carry the package list of collection 0.2.1 until that is released.
 - The collection on the controller, once:
 
 ```bash
-make cpu-lab-coll-install    # downloads v0.2.0, checks sha256, installs to ansible/collections
+make cpu-lab-coll-install    # downloads v0.2.1, checks sha256, installs to ansible/collections
 make cpu-lab-coll-check      # offline: syntax, resolved variables, profile file present
 ```
 
@@ -139,7 +141,7 @@ Watch in particular (not in the pass table, write down what happens):
 <!-- markdownlint-disable MD013 MD060 -->
 | Step | Expected |
 | --- | --- |
-| `setup` | no GID mismatch reported, engine `VERSION` 0.6.4, `au_keystore.sh --check` ok; a second run changes nothing |
+| `setup` | no GID mismatch reported, engine `VERSION` 0.6.5, `au_keystore.sh --check` ok; a second run changes nothing |
 | `download` | pin file `au_patch.env` in `.../patches/2026-10_db19_linux`, `au_patch_verify.sh` ok |
 | `home` | `/u00/app/oracle/product/19.33.0.0` registered in `/u00/app/oraInventory`, `au_home_verify.sh` ok |
 | `apply` | oratab -> `19.33.0.0`, `version_full` 19.33, listener `LISTENER` up from the new home, `tnsnames.ora` copied, 0 new invalid objects, switch record `logs/home_switch_CPUDB.json` |

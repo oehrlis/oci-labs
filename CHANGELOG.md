@@ -30,6 +30,10 @@ versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- **Collection lab test on 0.2.1**: `COLL_VERSION` 0.2.1 (released 2026-12-14, sha256 of the release asset); the
+  engine override and the package list are gone from `inventories/cpu-patch-test` - 0.2.1 pins engine 0.6.5 and
+  installs `zip` itself. `cpu-lab-coll-check` reads the engine version from the installed collection defaults when
+  the inventory does not override it
 - **Collection lab test** (`inventories/cpu-patch-test`, runbook): engine 0.6.4 instead of 0.6.1, package list with
   `zip` (0.6.4 stops `create_home` without it; collection 0.2.1 carries the fix), profile `2026-10_db19_linux`
   (19.32 -> 19.33 instead of 19.31 -> 19.32, which AutoUpgrade no longer serves); runbook with the Data Guard

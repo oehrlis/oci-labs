@@ -753,8 +753,8 @@ cpu-lab-rollback: $(BASTION_DEP) guard-ansible guard-cpu-env ## Roll the databas
 # lab role's /opt/autoupgrade and product/<RU>/dbhome_1 homes.
 # Runbook: docs/runbook-oradba-automation-lab.md
 
-COLL_VERSION  ?= 0.2.0
-COLL_SHA256   ?= d20a9ea976a10e81def958d8b3bcd10ddc9bb38820242cf5ba42be9da5da54ef
+COLL_VERSION  ?= 0.2.1
+COLL_SHA256   ?= b179012dd53ac2c5dec09a60cde6cf0d7af2e664d3c03c85f8742ee52ed0bd81
 COLL_TARBALL  := oradba-automation-$(COLL_VERSION).tar.gz
 COLL_URL      := https://github.com/oehrlis/oradba-ansible/releases/download/v$(COLL_VERSION)/$(COLL_TARBALL)
 COLL_DIST_DIR := $(ANSIBLE_DIR)/collections/.dist
@@ -785,7 +785,9 @@ cpu-lab-coll-check: guard-ansible guard-cpu-env ## Offline check of the collecti
 	  "$(COLL_PLAYBOOK)" --syntax-check
 	$(Q)cd "$(ANSIBLE_DIR)" && ansible $(COLL_INVENTORY_ARGS) cpu_patch_hosts \
 	  -c local -m ansible.builtin.debug -e ansible_python_interpreter=python3 -a "msg={{ { \
-	    'engine': odb_autoupgrade_install_version, \
+	    'engine': odb_autoupgrade_install_version | default((lookup('ansible.builtin.file', \
+	      'collections/ansible_collections/oradba/automation/roles/odb_autoupgrade_install/defaults/main.yml') \
+	      | from_yaml).odb_autoupgrade_install_version), \
 	    'profile': oradba_patch_profile, \
 	    'profile_file': patch_download_profiles[0], \
 	    'profile_file_exists': patch_download_profiles[0] is file, \

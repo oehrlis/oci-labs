@@ -16,7 +16,7 @@
 #              Secrets are not stored here: the make targets pass mos_username,
 #              mos_password and db19_autoupgrade_keystore_password in a 0600
 #              vars file, mapped to the keystore role below.
-# Reference..: https://github.com/oehrlis/oradba-ansible/blob/v0.2.0/docs/patch-apply.md
+# Reference..: https://github.com/oehrlis/oradba-ansible/blob/v0.2.1/docs/patch-apply.md
 # License....: Apache License Version 2.0
 # ------------------------------------------------------------------------------
 
@@ -29,22 +29,9 @@ ansible_ssh_common_args: >-
   -o LogLevel=ERROR
 
 # -- Engine -------------------------------------------------------------------
-# Collection v0.2.0 defaults to engine 0.6.0. Test the engine that goes into the
-# production patch window: 0.6.4 (decision 2026-12-11; sha256 of the published
-# asset). 0.6.4 stops create_home without zip, which the v0.2.0 package list
-# lacks - the list below is the one of collection 0.2.1, drop it with 0.2.1.
-odb_autoupgrade_install_version: "0.6.4"
-odb_autoupgrade_install_sha256: 6da75fd5cd90f30f356ad78664eee64c7de60c970700ef88eed12deffc45c09e
-odb_autoupgrade_install_packages:
-  - java-11-openjdk-headless
-  - expect
-  - gettext
-  - acl
-  - tar
-  - gzip
-  - zip
-  - unzip
-  - curl
+# No override: collection 0.2.1 pins engine 0.6.5 (sha256 of the published
+# asset) and installs zip, which create_home needs. The 0.6.4 override and the
+# package list for v0.2.0 are gone with the switch to 0.2.1 (2026-12-15).
 
 # -- Download host and profile -------------------------------------------------
 # A single-host lab is its own download host; no patch_stage needed.
