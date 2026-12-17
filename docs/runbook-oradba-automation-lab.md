@@ -160,6 +160,28 @@ Watch in particular (not in the pass table, write down what happens):
 Every deviation is a collection finding, not a lab finding. File it as an issue
 in `oehrlis/oradba-ansible` (rule 7) - do not patch the installed collection.
 
+## Evidence for odb_autoupgrade runtime data (issue 20, item 7)
+
+The same run carries the deploy check of the engine `odb_autoupgrade`: which
+files a deploy with real SIDs leaves below the log directory (`status.json`,
+`progress.json`, `datapatch_summary.log`, rendered config). No second apply is
+needed - `STEP=evidence` is read-only and reads what `apply` just wrote.
+
+Run it right after an `apply`, **before** the next rollback (a rollback can move
+or remove job directories). The label keeps the files apart:
+
+```bash
+make cpu-lab-coll STEP=evidence BASTION=1 ANSIBLE_EXTRA="-e lab_coll_evidence_label=standalone-apply1"
+make cpu-lab-coll STEP=evidence BASTION=1 ANSIBLE_EXTRA="-e lab_coll_evidence_label=dg-apply -e lab_coll_dg=true"
+```
+
+Place them in the sequences above: first after the first standalone `apply`,
+second after the Data Guard `apply` (phases standby and primary done). Output:
+`ansible/reports/au-runtime-<host>-<label>.txt` (git-ignored, 0600). Hand both
+files to the session that works on odb_autoupgrade issue 20; do not edit them.
+The script (`files/lab-au-evidence.sh`) uses find, ls and head only and filters
+password and keystore lines out of config files.
+
 ## Clean up
 
 The collection does not drop the restore point of a deploy (`patch-apply.md`,

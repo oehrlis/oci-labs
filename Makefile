@@ -763,7 +763,8 @@ COLL_PLAYBOOK := playbooks/lab-oradba-automation.yml
 COLL_INVENTORY_VARS := inventories/cpu-patch-test
 COLL_INVENTORY_ARGS := -i "$(CPU_INVENTORY)" -i "$(COLL_INVENTORY_VARS)"
 # dg = lab standby of CPUDB on the same host (files/lab-dg-standby.sh), only on request
-COLL_STEPS    := setup download home apply verify dg
+# evidence = read-only runtime data of the engine after a deploy (odb_autoupgrade issue 20, item 7)
+COLL_STEPS    := setup download home apply verify dg evidence
 # Profiles come from the sibling cpu-patch-tests checkout (read-only). Exported
 # so the group_vars lookup resolves the same path for playbook and ad-hoc runs.
 CPU_PATCH_TESTS_DIR ?= $(abspath $(CURDIR)/../cpu-patch-tests)
@@ -796,7 +797,7 @@ cpu-lab-coll-check: guard-ansible guard-cpu-env ## Offline check of the collecti
 	    'listeners': oracle_home_switch_listeners } }}"
 
 .PHONY: cpu-lab-coll
-cpu-lab-coll: $(BASTION_DEP) guard-ansible guard-cpu-env ## Run one collection step: make cpu-lab-coll STEP=setup|download|home|apply|verify|dg
+cpu-lab-coll: $(BASTION_DEP) guard-ansible guard-cpu-env ## Run one collection step: make cpu-lab-coll STEP=setup|download|home|apply|verify|dg|evidence
 	@[[ " $(COLL_STEPS) " == *" $(STEP) "* ]] || \
 	  { echo "❌ STEP must be one of: $(COLL_STEPS)"; exit 1; }
 	$(Q)if [[ "$(STEP)" == "setup" || "$(STEP)" == "download" || "$(STEP)" == "dg" ]]; then \

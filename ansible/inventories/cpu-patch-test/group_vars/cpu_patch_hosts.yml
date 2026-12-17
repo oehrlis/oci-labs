@@ -70,6 +70,9 @@ lab_coll_dg: false
 lab_coll_standby_sid: "{{ oracle_sid }}S"
 lab_coll_standby_unique: "{{ oracle_sid }}_S"
 lab_coll_dg_script: "{{ oracle_base }}/local/lab/lab-dg-standby.sh"
+# Engine base of the collection (oradba_autoupgrade_base, role default of oradba)
+lab_coll_au_base: "{{ oracle_base }}/local/odb_autoupgrade"
+lab_coll_au_evidence_script: "{{ oracle_base }}/local/lab/lab-au-evidence.sh"
 lab_coll_primary_db:
   sid: "{{ oracle_sid }}"
   source_home: "{{ oracle_home_base }}"

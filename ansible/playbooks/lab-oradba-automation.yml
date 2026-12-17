@@ -22,6 +22,9 @@
 #              with both databases):
 #                make cpu-lab-coll STEP=dg BASTION=1
 #                make cpu-lab-coll STEP=apply BASTION=1 ANSIBLE_EXTRA="-e lab_coll_dg=true"
+#              Evidence of the engine runtime data after a deploy (read-only,
+#              run after an apply, before the next rollback):
+#                make cpu-lab-coll STEP=evidence BASTION=1 ANSIBLE_EXTRA="-e lab_coll_evidence_label=standalone-apply1"
 #              Variables: inventories/cpu-patch-test/group_vars/.
 #              Runbook: docs/runbook-oradba-automation-lab.md
 # Reference..: https://github.com/oehrlis/oradba-ansible
@@ -116,6 +119,64 @@
     - name: Show the standby build
       ansible.builtin.debug:
         var: lab_coll_dg_build.stdout_lines
+
+# 'never': read-only evidence of the engine runtime data after a deploy with
+# real SIDs (odb_autoupgrade issue 20, item 7). Run it right after an apply -
+# standalone and, with -e lab_coll_dg=true, after the Data Guard apply - and
+# BEFORE a rollback: a rollback can move or remove the job directories. The
+# output lands in ansible/reports/ (git-ignored), one file per run.
+- name: Lab evidence - odb_autoupgrade runtime data after a deploy
+  hosts: cpu_patch_hosts
+  gather_facts: false
+  tags:
+    - never
+    - evidence
+  vars:
+    lab_coll_label: "{{ lab_coll_evidence_label | default('run') }}"
+  tasks:
+    - name: Make sure the lab script directory exists
+      become: true
+      ansible.builtin.file:
+        path: "{{ lab_coll_au_evidence_script | dirname }}"
+        state: directory
+        owner: oracle
+        group: oinstall
+        mode: "0750"
+
+    - name: Copy the evidence script
+      become: true
+      ansible.builtin.copy:
+        src: files/lab-au-evidence.sh
+        dest: "{{ lab_coll_au_evidence_script }}"
+        owner: oracle
+        group: oinstall
+        mode: "0750"
+
+    - name: Read the runtime data (read-only)
+      become: true
+      become_user: oracle
+      ansible.builtin.command:
+        argv:
+          - "{{ lab_coll_au_evidence_script }}"
+          - --base
+          - "{{ lab_coll_au_base }}"
+          - --oracle-base
+          - "{{ oracle_base }}"
+      register: lab_coll_au_evidence
+      changed_when: false
+
+    - name: Keep the evidence on the controller
+      delegate_to: localhost
+      ansible.builtin.copy:
+        content: "{{ lab_coll_au_evidence.stdout }}\n"
+        dest: "{{ playbook_dir }}/../reports/au-runtime-{{ inventory_hostname }}-{{ lab_coll_label }}.txt"
+        mode: "0600"
+
+    - name: Show where the evidence is
+      ansible.builtin.debug:
+        msg: >-
+          {{ lab_coll_au_evidence.stdout_lines | length }} lines, saved to
+          ansible/reports/au-runtime-{{ inventory_hostname }}-{{ lab_coll_label }}.txt
 
 # 'never': a rollback runs only when asked for by tag, never as part of a
 # plain run of this playbook.

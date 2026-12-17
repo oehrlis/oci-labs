@@ -17,6 +17,9 @@ versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **`make cpu-lab-coll STEP=evidence`**: read-only evidence of the odb_autoupgrade runtime data after a deploy with real
+  SIDs (log-directory tree, `status.json`, `progress.json`, `datapatch_summary.log`, rendered config), saved to
+  `ansible/reports/`; part of the collection lab test, no second apply (odb_autoupgrade issue 20, item 7)
 - **windows_ad**: `shielded_instance` (default `false`) launches the DC with Secure Boot, TPM and Measured Boot,
   platform type from the shape family, precondition on the shape - needed for LSA Protection tests with UEFI
   lock. `envs/ad-cmu-test` passes it as `windows_shielded_instance`
