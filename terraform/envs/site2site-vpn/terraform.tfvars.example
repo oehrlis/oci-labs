@@ -25,5 +25,5 @@ oci_cidrs = [
   "10.19.0.0/16", # lab VCNs (add per lab env)
 ]
 
-# shared_secret — DO NOT put here, use env var:
+# shared_secret - DO NOT put here, use env var:
 # export TF_VAR_shared_secret="your-strong-psk"

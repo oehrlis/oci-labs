@@ -25,17 +25,17 @@ output "ipsec_id" {
 }
 
 output "tunnel1_ip" {
-  description = "OCI VPN IP for tunnel 1 — configure on on-premises router"
+  description = "OCI VPN IP for tunnel 1 - configure on on-premises router"
   value       = data.oci_core_ipsec_connection_tunnels.onprem.ip_sec_connection_tunnels[0].vpn_ip
 }
 
 output "tunnel2_ip" {
-  description = "OCI VPN IP for tunnel 2 — configure on on-premises router"
+  description = "OCI VPN IP for tunnel 2 - configure on on-premises router"
   value       = data.oci_core_ipsec_connection_tunnels.onprem.ip_sec_connection_tunnels[1].vpn_ip
 }
 
 output "tunnel1_shared_secret" {
-  description = "Tunnel 1 shared secret — for verification only"
+  description = "Tunnel 1 shared secret - for verification only"
   value       = oci_core_ipsec_connection_tunnel_management.tunnel1.shared_secret
   sensitive   = true
 }

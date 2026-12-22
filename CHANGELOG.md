@@ -21,8 +21,8 @@ versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `terraform/envs/hub-network` (hub VCN, gateways, DRG, route tables, NSGs, subnets) and
   `terraform/envs/site2site-vpn` (CPE, IPSec connection with two tunnels), taken over from an earlier private lab
   repository. Adapted for this repository: on-premises networks and the CPE address are variables
-  (`onprem_cidrs`, `cpe_ip_address`, no defaults), owner and tenancy values are placeholders, `providers.tf`
-  renamed to `provider.tf` for `make lint-terraform`
+  (`cpe_ip_address` without default, `onprem_cidrs` defaults to an empty list), owner and tenancy values are
+  placeholders, `providers.tf` renamed to `provider.tf` for `make lint-terraform`
 - **docs/landing-zone.md**, **docs/site2site-vpn.md**: design, deployment order, IAM, network and VPN operation
   without tenant identifiers and without any vendor-specific router configuration
 - **windows_ad**: `shielded_instance` (default `false`) launches the DC with Secure Boot, TPM and Measured Boot,

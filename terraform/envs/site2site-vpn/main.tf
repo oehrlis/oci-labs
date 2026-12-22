@@ -14,7 +14,7 @@
 #              at http://www.apache.org/licenses/
 # ------------------------------------------------------------------------------
 
-# Customer Premises Equipment — the on-premises IPSec router
+# Customer Premises Equipment - the on-premises IPSec router
 resource "oci_core_cpe" "onprem" {
   compartment_id = var.network_compartment_id
   display_name   = "cpe-${local.name}-onprem-01"

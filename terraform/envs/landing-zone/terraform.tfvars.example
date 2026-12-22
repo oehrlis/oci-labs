@@ -1,4 +1,4 @@
-# OCI Provider — copy from ~/.oci/config [ACE]
+# OCI Provider - copy from ~/.oci/config [<oci_profile>]
 tenancy_ocid     = "ocid1.tenancy.oc1..xxx"
 user_ocid        = "ocid1.user.oc1..xxx"
 fingerprint      = "xx:xx:xx:xx"

@@ -70,7 +70,7 @@ resource "oci_core_drg_attachment" "hub" {
   }
 }
 
-# Route Table — Public
+# Route Table - Public
 resource "oci_core_route_table" "public" {
   compartment_id = var.network_compartment_id
   vcn_id         = oci_core_vcn.hub.id
@@ -93,7 +93,7 @@ resource "oci_core_route_table" "public" {
   }
 }
 
-# Route Table — Private
+# Route Table - Private
 resource "oci_core_route_table" "private" {
   compartment_id = var.network_compartment_id
   vcn_id         = oci_core_vcn.hub.id
@@ -120,7 +120,7 @@ resource "oci_core_route_table" "private" {
   }
 }
 
-# NSG — Bastion/Jumphost
+# NSG - Bastion/Jumphost
 resource "oci_core_network_security_group" "bastion" {
   compartment_id = var.network_compartment_id
   vcn_id         = oci_core_vcn.hub.id
@@ -128,7 +128,7 @@ resource "oci_core_network_security_group" "bastion" {
   freeform_tags  = local.common_tags
 }
 
-# NSG Rules — Bastion (SSH from on-premises networks)
+# NSG Rules - Bastion (SSH from on-premises networks)
 resource "oci_core_network_security_group_security_rule" "bastion_ssh_onprem" {
   for_each                  = toset(var.onprem_cidrs)
   network_security_group_id = oci_core_network_security_group.bastion.id
@@ -154,7 +154,7 @@ resource "oci_core_network_security_group_security_rule" "bastion_egress" {
   destination_type          = "CIDR_BLOCK"
 }
 
-# NSG — Database
+# NSG - Database
 resource "oci_core_network_security_group" "database" {
   compartment_id = var.network_compartment_id
   vcn_id         = oci_core_vcn.hub.id
@@ -162,7 +162,7 @@ resource "oci_core_network_security_group" "database" {
   freeform_tags  = local.common_tags
 }
 
-# NSG Rules — Database (Oracle Net from on-premises networks)
+# NSG Rules - Database (Oracle Net from on-premises networks)
 resource "oci_core_network_security_group_security_rule" "db_oracle_onprem" {
   for_each                  = toset(var.onprem_cidrs)
   network_security_group_id = oci_core_network_security_group.database.id
