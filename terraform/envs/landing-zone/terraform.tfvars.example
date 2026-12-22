@@ -1,0 +1,11 @@
+# OCI Provider — copy from ~/.oci/config [ACE]
+tenancy_ocid     = "ocid1.tenancy.oc1..xxx"
+user_ocid        = "ocid1.user.oc1..xxx"
+fingerprint      = "xx:xx:xx:xx"
+private_key_path = "~/.oci/your-key.pem"
+region           = "eu-zurich-1"
+
+# Landing Zone
+org                          = "oradba"
+owner                        = "owner@example.com"
+create_enclosing_compartment = true

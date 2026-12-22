@@ -1,0 +1,18 @@
+tenancy_ocid     = "ocid1.tenancy.oc1..xxx"
+user_ocid        = "ocid1.user.oc1..xxx"
+fingerprint      = "xx:xx:xx:xx"
+private_key_path = "~/.oci/your-key.pem"
+region           = "eu-zurich-1"
+region_code      = "chzh"
+org              = "oradba"
+owner            = "owner@example.com"
+
+# From landing-zone output: terraform output compartment_ids
+network_compartment_id = "ocid1.compartment.oc1..xxx"
+
+vcn_cidr            = "10.0.0.0/16"
+public_subnet_cidr  = "10.0.0.0/24"
+private_subnet_cidr = "10.0.1.0/24"
+
+# On-premises networks behind the Site2Site VPN (documentation range as placeholder)
+onprem_cidrs = ["192.0.2.0/24"]

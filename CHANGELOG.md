@@ -17,6 +17,14 @@ versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **Tenancy stacks** `terraform/envs/landing-zone` (compartments, IAM groups and policies, tag namespace),
+  `terraform/envs/hub-network` (hub VCN, gateways, DRG, route tables, NSGs, subnets) and
+  `terraform/envs/site2site-vpn` (CPE, IPSec connection with two tunnels), taken over from an earlier private lab
+  repository. Adapted for this repository: on-premises networks and the CPE address are variables
+  (`onprem_cidrs`, `cpe_ip_address`, no defaults), owner and tenancy values are placeholders, `providers.tf`
+  renamed to `provider.tf` for `make lint-terraform`
+- **docs/landing-zone.md**, **docs/site2site-vpn.md**: design, deployment order, IAM, network and VPN operation
+  without tenant identifiers and without any vendor-specific router configuration
 - **windows_ad**: `shielded_instance` (default `false`) launches the DC with Secure Boot, TPM and Measured Boot,
   platform type from the shape family, precondition on the shape - needed for LSA Protection tests with UEFI
   lock. `envs/ad-cmu-test` passes it as `windows_shielded_instance`

@@ -1,0 +1,29 @@
+tenancy_ocid     = "ocid1.tenancy.oc1..xxx"
+user_ocid        = "ocid1.user.oc1..xxx"
+fingerprint      = "xx:xx:xx:xx"
+private_key_path = "~/.oci/your-key.pem"
+region           = "eu-zurich-1"
+region_code      = "chzh"
+org              = "oradba"
+owner            = "owner@example.com"
+
+# From landing-zone output
+network_compartment_id = "ocid1.compartment.oc1..xxx"
+
+# From network output
+drg_id = "ocid1.drg.oc1.eu-zurich-1.xxx"
+
+# On-premises side (documentation range as placeholder)
+cpe_ip_address = "192.0.2.10" # public IP of the on-premises IPSec router
+
+onprem_cidrs = [
+  "192.0.2.0/24", # on-premises network
+]
+
+oci_cidrs = [
+  "10.0.0.0/16",  # Hub VCN (envs/hub-network)
+  "10.19.0.0/16", # lab VCNs (add per lab env)
+]
+
+# shared_secret — DO NOT put here, use env var:
+# export TF_VAR_shared_secret="your-strong-psk"
