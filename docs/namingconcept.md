@@ -201,9 +201,9 @@ Root tenancy
 │   ├── cmp-<org>-security # IAM, Vault, Secrets, Audit
 │   ├── cmp-<org>-network # VCN, DRG, IPSec, gateways
 │   ├── cmp-<org>-labs # lab workloads (parent)
-│   │   ├── cmp-<org>-labs-compute  # compute instances
+│   │   ├── cmp-<org>-labs-compute # compute instances
 │   │   ├── cmp-<org>-labs-database # ADB, DB systems, Data Safe
-│   │   └── cmp-<org>-labs-sandbox  # temporary / throwaway resources
+│   │   └── cmp-<org>-labs-sandbox # temporary / throwaway resources
 │   └── cmp-<org>-demo # demo resources for presentations
 └── ManagedCompartmentForPaaS # OCI-managed, do not touch
 ```
