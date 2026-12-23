@@ -197,32 +197,32 @@ The naming module exposes the mapping as `environment_codes`.
 
 ```text
 Root tenancy
-├── cmp-<org>-root                  # enclosing compartment
-│   ├── cmp-<org>-security          # IAM, Vault, Secrets, Audit
-│   ├── cmp-<org>-network           # VCN, DRG, IPSec, gateways
-│   ├── cmp-<org>-labs              # lab workloads (parent)
+├── cmp-<org>-root # enclosing compartment
+│   ├── cmp-<org>-security # IAM, Vault, Secrets, Audit
+│   ├── cmp-<org>-network # VCN, DRG, IPSec, gateways
+│   ├── cmp-<org>-labs # lab workloads (parent)
 │   │   ├── cmp-<org>-labs-compute  # compute instances
 │   │   ├── cmp-<org>-labs-database # ADB, DB systems, Data Safe
 │   │   └── cmp-<org>-labs-sandbox  # temporary / throwaway resources
-│   └── cmp-<org>-demo              # demo resources for presentations
-└── ManagedCompartmentForPaaS       # OCI-managed, do not touch
+│   └── cmp-<org>-demo # demo resources for presentations
+└── ManagedCompartmentForPaaS # OCI-managed, do not touch
 ```
 
 ### IAM and tags
 
 ```text
-grp-<org>-admins            # tenant administrators (break-glass)
-grp-<org>-network-admins    # network compartment administrators
-grp-<org>-security-admins   # security compartment administrators
-grp-<org>-labs-admins       # labs and demo compartment administrators
-grp-<org>-readonly          # read-only across the tenancy
+grp-<org>-admins # tenant administrators (break-glass)
+grp-<org>-network-admins # network compartment administrators
+grp-<org>-security-admins # security compartment administrators
+grp-<org>-labs-admins # labs and demo compartment administrators
+grp-<org>-readonly # read-only across the tenancy
 
-pol-<org>-admins            # full access for the admin group
-pol-<org>-network           # network family, DRGs, IPSec, CPEs in the network compartment
-pol-<org>-labs              # labs and demo, use of the network compartment
-pol-<org>-readonly          # read all resources
+pol-<org>-admins # full access for the admin group
+pol-<org>-network # network family, DRGs, IPSec, CPEs in the network compartment
+pol-<org>-labs # labs and demo, use of the network compartment
+pol-<org>-readonly # read all resources
 
-tns-<org>-labs              # tag namespace with project, env, stack, owner, managed
+tns-<org>-labs # tag namespace with project, env, stack, owner, managed
 ```
 
 ### Hub network and Site-to-Site VPN
@@ -231,35 +231,35 @@ The hub is a workload with stack code `hub`. The VCN, gateways and DRG exist onc
 field; subnets, route tables, NSGs and the VPN objects name their role.
 
 ```text
-vcn-zrh-lab-hub-01               # hub VCN
-igw-zrh-lab-hub-01               # internet gateway
-ngw-zrh-lab-hub-01               # NAT gateway
-sgw-zrh-lab-hub-01               # service gateway
-drg-zrh-lab-hub-01               # dynamic routing gateway
-drga-zrh-lab-hub-01              # DRG attachment of the hub VCN
-rtb-zrh-lab-hub-public-01        # route table public
-rtb-zrh-lab-hub-private-01       # route table private
-nsg-zrh-lab-hub-bastion-01       # NSG bastion (SSH from on-premises)
-nsg-zrh-lab-hub-db-01            # NSG database (Oracle Net from on-premises)
-sn-zrh-lab-hub-public-01         # public subnet
-sn-zrh-lab-hub-private-01        # private subnet
-cpe-zrh-lab-hub-onprem-01        # on-premises IPSec router
-ipsec-zrh-lab-hub-onprem-01      # IPSec connection
-ipsec-zrh-lab-hub-onprem-t1      # tunnel 1 (t2: tunnel 2)
+vcn-zrh-lab-hub-01 # hub VCN
+igw-zrh-lab-hub-01 # internet gateway
+ngw-zrh-lab-hub-01 # NAT gateway
+sgw-zrh-lab-hub-01 # service gateway
+drg-zrh-lab-hub-01 # dynamic routing gateway
+drga-zrh-lab-hub-01 # DRG attachment of the hub VCN
+rtb-zrh-lab-hub-public-01 # route table public
+rtb-zrh-lab-hub-private-01 # route table private
+nsg-zrh-lab-hub-bastion-01 # NSG bastion (SSH from on-premises)
+nsg-zrh-lab-hub-db-01 # NSG database (Oracle Net from on-premises)
+sn-zrh-lab-hub-public-01 # public subnet
+sn-zrh-lab-hub-private-01 # private subnet
+cpe-zrh-lab-hub-onprem-01 # on-premises IPSec router
+ipsec-zrh-lab-hub-onprem-01 # IPSec connection
+ipsec-zrh-lab-hub-onprem-t1 # tunnel 1 (t2: tunnel 2)
 ```
 
 ## Workload examples
 
 ```text
-vcn-zrh-lab-cpu-net-01           # lab VCN
-sn-zrh-lab-cpu-db-01             # DB subnet
-ci-zrh-lab-cpu-gw-01             # jumphost
-ci-zrh-lab-cpu-db-01             # DB host
-bv-zrh-lab-cpu-db-data-01        # additional data volume of the DB host
-ci-zrh-ws-odb19eng-db-01         # workshop DB host 1
-ci-zrh-ws-odb19eng-db-02         # workshop DB host 2
-adb-fra-dev-odbadb-core-01       # ADB in Frankfurt, development
-bkt-zrh-lab-cpu-stage-01         # staging bucket
+vcn-zrh-lab-cpu-net-01 # lab VCN
+sn-zrh-lab-cpu-db-01 # DB subnet
+ci-zrh-lab-cpu-gw-01 # jumphost
+ci-zrh-lab-cpu-db-01 # DB host
+bv-zrh-lab-cpu-db-data-01 # additional data volume of the DB host
+ci-zrh-ws-odb19eng-db-01 # workshop DB host 1
+ci-zrh-ws-odb19eng-db-02 # workshop DB host 2
+adb-fra-dev-odbadb-core-01 # ADB in Frankfurt, development
+bkt-zrh-lab-cpu-stage-01 # staging bucket
 ```
 
 ## Tagging
@@ -270,8 +270,8 @@ are also defined tags (`tns-<org>-labs.project`, ...).
 ```hcl
 freeform_tags = {
   project = "oradba-labs"
-  env     = "lab"       # environment code
-  stack   = "cpu"       # stack code
+  env     = "lab" # environment code
+  stack   = "cpu" # stack code
   owner   = "owner@example.com"
   managed = "terraform"
 }

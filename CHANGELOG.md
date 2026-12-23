@@ -39,7 +39,7 @@ versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   changes a name
 - **Tenancy stacks** `terraform/envs/landing-zone` (compartments, IAM groups and policies, tag namespace),
   `terraform/envs/hub-network` (hub VCN, gateways, DRG, route tables, NSGs, subnets) and
-  `terraform/envs/site2site-vpn` (CPE, IPSec connection with two tunnels), taken over from an earlier private lab
+  `terraform/envs/site2site-vpn` (CPE, IPSec connection with two tunnels), derived from an earlier lab setup
   repository. Adapted for this repository: on-premises networks and the CPE address are variables
   (`cpe_ip_address` without default, `onprem_cidrs` defaults to an empty list), owner and tenancy values are
   placeholders, `providers.tf` renamed to `provider.tf` for `make lint-terraform`
@@ -66,7 +66,7 @@ versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   and the environments `lab`, `ws`, `dev`, `test`, `prod`; landing zone pattern `{resource}-{org}-{purpose}` for
   `cmp`, `grp`, `pol`, `tns`; resource codes incl. `sn` and `bkt`; hub and VPN names; section "Legacy names" with
   the field and name mapping and which stack uses which scheme - existing resources keep their names. Missing parts
-  taken over from an earlier private naming concept, without tenant details
+  derived from an earlier naming concept, without tenant details
 - **terraform/envs/landing-zone, hub-network, site2site-vpn** are thin examples that only call the modules. Session
   decision (reversible): the hub and VPN examples name their resources with the naming module (`name_scheme = "oci"`,
   `eu-zurich-1` / `lab` / `hub` -> `vcn-zrh-lab-hub-01`, `cpe-zrh-lab-hub-onprem-01`) instead of `chzh-oradba`;

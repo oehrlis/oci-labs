@@ -12,10 +12,10 @@ DRG (see [site2site-vpn](../site2site-vpn/README.md)).
 
 ```bash
 cd terraform/envs/hub-network
-cp terraform.tfvars.example terraform.tfvars   # git-ignored
+cp terraform.tfvars.example terraform.tfvars # git-ignored
 # network_compartment_id: terraform output compartment_ids of envs/landing-zone
 terraform init
 terraform plan
 terraform apply
-terraform output drg_id                        # needed by site2site-vpn
+terraform output drg_id # needed by site2site-vpn
 ```

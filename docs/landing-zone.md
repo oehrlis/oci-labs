@@ -49,11 +49,11 @@ The sections below run in this order:
 
 ```bash
 cd terraform/envs/landing-zone
-cp terraform.tfvars.example terraform.tfvars    # git-ignored: tenancy, user, key, region, org, owner
+cp terraform.tfvars.example terraform.tfvars # git-ignored: tenancy, user, key, region, org, owner
 terraform init
-terraform plan                                   # 8 compartments, 5 groups, 4 policies, namespace + 5 tags
+terraform plan # 8 compartments, 5 groups, 4 policies, namespace + 5 tags
 terraform apply
-terraform output compartment_ids                 # "network" is the input of the next two stacks
+terraform output compartment_ids # "network" is the input of the next two stacks
 ```
 
 Then assign users to the groups in the console (Identity - Domains - Users). Terraform does not manage
@@ -63,9 +63,9 @@ membership, and the OCI defaults (`Administrators`, `Tenant Admin Policy`) stay 
 
 ```bash
 cd ../hub-network
-cp terraform.tfvars.example terraform.tfvars    # network_compartment_id, CIDRs, onprem_cidrs
+cp terraform.tfvars.example terraform.tfvars # network_compartment_id, CIDRs, onprem_cidrs
 terraform init
-terraform plan                                   # VCN, 3 gateways, DRG + attachment, 2 route tables, 2 NSGs + rules, 2 subnets
+terraform plan # VCN, 3 gateways, DRG + attachment, 2 route tables, 2 NSGs + rules, 2 subnets
 terraform apply
 terraform output drg_id
 ```
@@ -77,12 +77,12 @@ before the Site-to-Site VPN step or together with it.
 
 ```bash
 cd ../site2site-vpn
-cp terraform.tfvars.example terraform.tfvars    # network_compartment_id, drg_id, cpe_ip_address, onprem_cidrs, oci_cidrs
+cp terraform.tfvars.example terraform.tfvars # network_compartment_id, drg_id, cpe_ip_address, onprem_cidrs, oci_cidrs
 export TF_VAR_shared_secret="$(op read "op://<vault>/<item>/password")"
 terraform init
-terraform plan                                   # CPE, IPSec connection, 2 tunnel configurations
+terraform plan # CPE, IPSec connection, 2 tunnel configurations
 terraform apply
-terraform output router_config                   # peers, local and remote networks
+terraform output router_config # peers, local and remote networks
 ```
 
 ### On-premises router
@@ -95,7 +95,7 @@ remote networks `oci_cidrs` (hub VCN plus every lab VCN that should be reachable
 
 ```bash
 oci network ip-sec-tunnel list --ipsc-id "$(terraform output -raw ipsec_id)" \
-  --query 'data[*].{ip:"vpn-ip",status:status}' --output table   # both tunnels UP
+  --query 'data[*].{ip:"vpn-ip",status:status}' --output table # both tunnels UP
 ```
 
 A host in the private hub subnet with the database NSG answers on 1521 from an on-premises address; SSH to a host

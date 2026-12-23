@@ -56,10 +56,10 @@ module "site2site_vpn" {
   compartment_ocid = module.landing_zone.compartment_ids["network"]
   drg_id           = module.hub_network.drg_id
   name_core        = module.naming.lab_name_core # zrh-lab-hub -> cpe-zrh-lab-hub-onprem-01
-  cpe_ip_address   = "203.0.113.10"              # documentation range as placeholder
+  cpe_ip_address   = "203.0.113.10" # documentation range as placeholder
   onprem_cidrs     = ["192.0.2.0/24"]
   oci_cidrs        = [module.hub_network.vcn_cidr]
-  shared_secret    = var.shared_secret           # TF_VAR_shared_secret
+  shared_secret    = var.shared_secret # TF_VAR_shared_secret
 }
 ```
 

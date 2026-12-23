@@ -42,7 +42,7 @@ OCI always provisions two tunnels for redundancy. Both are configured with the O
 ```bash
 cd terraform/envs/site2site-vpn
 export TF_VAR_shared_secret="$(op read "op://<vault>/<item>/password")"
-terraform output router_config               # OCI VPN endpoints, local and remote networks for the router
+terraform output router_config # OCI VPN endpoints, local and remote networks for the router
 ```
 
 Tunnel state:

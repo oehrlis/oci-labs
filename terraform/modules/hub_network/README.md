@@ -70,7 +70,7 @@ module "hub_network" {
   source           = "../../modules/hub_network"
   compartment_ocid = module.landing_zone.compartment_ids["network"]
   name_core        = module.naming.lab_name_core # zrh-lab-hub -> vcn-zrh-lab-hub-01
-  onprem_cidrs     = ["192.0.2.0/24"]           # documentation range as placeholder
+  onprem_cidrs     = ["192.0.2.0/24"] # documentation range as placeholder
   freeform_tags    = { project = "acme-labs", managed = "terraform" }
 }
 ```

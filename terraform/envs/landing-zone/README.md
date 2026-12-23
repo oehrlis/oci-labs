@@ -11,9 +11,9 @@ policies, tag namespace. Walkthrough from an empty tenancy to the VPN tunnel:
 
 ```bash
 cd terraform/envs/landing-zone
-cp terraform.tfvars.example terraform.tfvars   # git-ignored, fill in tenancy values
+cp terraform.tfvars.example terraform.tfvars # git-ignored, fill in tenancy values
 terraform init
 terraform plan
 terraform apply
-terraform output compartment_ids               # network compartment for hub-network and site2site-vpn
+terraform output compartment_ids # network compartment for hub-network and site2site-vpn
 ```
