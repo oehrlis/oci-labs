@@ -30,6 +30,10 @@ versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **docs/landing-zone-adoption.md**: adoption of existing resources - procedure with the acceptance condition
   "`terraform plan` shows no change", address tables per module, `moved` examples, the inputs that reproduce the
   former `chzh` names and descriptions, pitfalls (DNS labels, policy statements, tags, CPE shape)
+- **naming module**: region `uk-london-1` -> `lhr`, environment `ws` in the `oci` scheme, new outputs
+  `region_code`, `resource_codes` (resource type -> code, e.g. `subnet` = `sn`, `bucket` = `bkt`) and
+  `environment_codes` (oci -> legacy). `lab_name_core` and the legacy scheme are unchanged - no existing stack
+  changes a name
 - **Tenancy stacks** `terraform/envs/landing-zone` (compartments, IAM groups and policies, tag namespace),
   `terraform/envs/hub-network` (hub VCN, gateways, DRG, route tables, NSGs, subnets) and
   `terraform/envs/site2site-vpn` (CPE, IPSec connection with two tunnels), taken over from an earlier private lab
@@ -51,6 +55,12 @@ versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- **docs/namingconcept.md** is the one detailed naming reference: workload pattern
+  `{resource}-{region}-{env}-{stack}-{component}-{nn}` with the official region keys (`zrh`, `fra`, `iad`, `lhr`)
+  and the environments `lab`, `ws`, `dev`, `test`, `prod`; landing zone pattern `{resource}-{org}-{purpose}` for
+  `cmp`, `grp`, `pol`, `tns`; resource codes incl. `sn` and `bkt`; hub and VPN names; section "Legacy names" with
+  the field and name mapping and which stack uses which scheme - existing resources keep their names. Missing parts
+  taken over from an earlier private naming concept, without tenant details
 - **terraform/envs/landing-zone, hub-network, site2site-vpn** are thin examples that only call the modules. Session
   decision (reversible): the hub and VPN examples name their resources with the naming module (`name_scheme = "oci"`,
   `eu-zurich-1` / `lab` / `hub` -> `vcn-zrh-lab-hub-01`, `cpe-zrh-lab-hub-onprem-01`) instead of `chzh-oradba`;

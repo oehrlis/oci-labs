@@ -33,21 +33,21 @@ variable "region_key" {
 
   validation {
     condition = var.name_scheme != "oci" || can(regex("^[a-z]{3}$", lookup({
-      "eu-zurich-1" = "zrh", "eu-frankfurt-1" = "fra", "us-ashburn-1" = "iad"
+      "eu-zurich-1" = "zrh", "eu-frankfurt-1" = "fra", "us-ashburn-1" = "iad", "uk-london-1" = "lhr"
     }, var.region_key, var.region_key)))
-    error_message = "name_scheme oci: region_key must be a mapped OCI region (eu-zurich-1, eu-frankfurt-1, us-ashburn-1) or a three-letter code - add new regions to region_codes in main.tf."
+    error_message = "name_scheme oci: region_key must be a mapped OCI region (eu-zurich-1, eu-frankfurt-1, us-ashburn-1, uk-london-1) or a three-letter region key - add new regions to region_codes in main.tf."
   }
 }
 
 # Environment code: l (lab), ws (workshop), d (dev), t (test), p (prod)
 variable "environment_code" {
   type        = string
-  description = "Environment code. legacy: e.g. l, ws, d, t, p. oci: lab, dev, test or prod."
+  description = "Environment code. legacy: e.g. l, ws, d, t, p. oci: lab, ws, dev, test or prod."
   default     = "l"
 
   validation {
-    condition     = var.name_scheme != "oci" || contains(["lab", "dev", "test", "prod"], var.environment_code)
-    error_message = "name_scheme oci: environment_code must be lab, dev, test or prod."
+    condition     = var.name_scheme != "oci" || contains(["lab", "ws", "dev", "test", "prod"], var.environment_code)
+    error_message = "name_scheme oci: environment_code must be lab, ws, dev, test or prod."
   }
 }
 

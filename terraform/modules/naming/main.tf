@@ -5,7 +5,7 @@
 # Author.....: Stefan Oehrli (oes) stefan.oehrli@oradba.ch
 # Editor.....: Stefan Oehrli
 # Date.......: 2025.11.26
-# Version....: v0.2.0
+# Version....: v0.3.0
 # Purpose....: Core locals for naming and tagging helpers.
 # Notes......: Builds consistent lab name core and base freeform tags.
 #              name_scheme "oci" follows the OCI naming rule
@@ -17,6 +17,7 @@
 # Modified...:
 # 2025.11.26 oehrli - initial version
 # 2026.11.05 oehrli - name_scheme oci (region codes, env lab|dev|test|prod)
+# 2026.12.23 oehrli - region lhr, env ws, resource and environment codes
 # ------------------------------------------------------------------------------
 
 # ------------------------------------------------------------------------------
@@ -31,12 +32,61 @@ locals {
   # is not in the map is used as given (it may already be a code). Keep the
   # map in sync with the region_key validation in variables.tf (a validation
   # cannot read locals).
+  # The codes are the official OCI region keys in lower case.
   region_codes = {
     "eu-zurich-1"    = "zrh"
     "eu-frankfurt-1" = "fra"
     "us-ashburn-1"   = "iad"
+    "uk-london-1"    = "lhr"
   }
   region_code = lookup(local.region_codes, var.region_key, var.region_key)
+
+  # Resource type codes - the first field of every name (docs/namingconcept.md).
+  # Landing zone resources use {resource}-{org}-{purpose}, workload resources
+  # {resource}-{region}-{env}-{stack}-{component}-{nn}.
+  resource_codes = {
+    compartment            = "cmp"
+    group                  = "grp"
+    dynamic_group          = "dg"
+    policy                 = "pol"
+    tag_namespace          = "tns"
+    user                   = "usr"
+    app                    = "app"
+    vcn                    = "vcn"
+    subnet                 = "sn"
+    route_table            = "rtb"
+    security_list          = "sl"
+    network_security_group = "nsg"
+    internet_gateway       = "igw"
+    nat_gateway            = "ngw"
+    service_gateway        = "sgw"
+    drg                    = "drg"
+    drg_attachment         = "drga"
+    cpe                    = "cpe"
+    ipsec                  = "ipsec"
+    load_balancer          = "lb"
+    compute_instance       = "ci"
+    block_volume           = "bv"
+    volume_attachment      = "va"
+    bucket                 = "bkt"
+    autonomous_database    = "adb"
+    db_system              = "dbs"
+    vault                  = "vlt"
+    key                    = "key"
+    secret                 = "sec"
+    log_group              = "lg"
+    log                    = "log"
+    schedule               = "sched"
+  }
+
+  # Environment codes of the oci scheme and their legacy equivalents
+  environment_codes = {
+    lab  = "l"
+    ws   = "ws"
+    dev  = "d"
+    test = "t"
+    prod = "p"
+  }
 
   # Core name segment used inside all resource names. Resources append their
   # component and a two-digit index:
