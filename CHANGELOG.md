@@ -17,6 +17,19 @@ versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **Modules `landing_zone`, `hub_network`, `site2site_vpn`** (`terraform/modules/`): the logic of the three tenancy
+  stacks moved out of `terraform/envs/` so that other repositories can call the same code with their own values.
+  Resource addresses inside the modules are those of the former root stacks, so existing state moves with `moved`
+  blocks (module prefix only). Every display name is an input (`names` map with key validation - an object type
+  would drop a misspelt key silently), `landing_zone` also takes `descriptions`, `hub_network` the three DNS labels;
+  `prevent_destroy` stays on the root, security, network and labs compartments. `site2site_vpn`: `shared_secret`
+  without default and with the OCI character check, `tunnel1_shared_secret` output sensitive, new `router_config`
+  output (peers, local and remote networks, no secret) and optional `cpe_device_shape_id`. `hub_network` does not
+  reuse `network`: that module builds lab VCNs with security lists and flow logs and attaches to an existing DRG,
+  the hub creates the DRG and uses NSGs
+- **docs/landing-zone-adoption.md**: adoption of existing resources - procedure with the acceptance condition
+  "`terraform plan` shows no change", address tables per module, `moved` examples, the inputs that reproduce the
+  former `chzh` names and descriptions, pitfalls (DNS labels, policy statements, tags, CPE shape)
 - **Tenancy stacks** `terraform/envs/landing-zone` (compartments, IAM groups and policies, tag namespace),
   `terraform/envs/hub-network` (hub VCN, gateways, DRG, route tables, NSGs, subnets) and
   `terraform/envs/site2site-vpn` (CPE, IPSec connection with two tunnels), taken over from an earlier private lab
@@ -38,6 +51,12 @@ versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- **terraform/envs/landing-zone, hub-network, site2site-vpn** are thin examples that only call the modules. Session
+  decision (reversible): the hub and VPN examples name their resources with the naming module (`name_scheme = "oci"`,
+  `eu-zurich-1` / `lab` / `hub` -> `vcn-zrh-lab-hub-01`, `cpe-zrh-lab-hub-onprem-01`) instead of `chzh-oradba`;
+  `region_code` replaced by `environment_code` and `stack_code`, both stacks need Terraform >= 1.9. The VCN DNS
+  label default is `hub` (was `oradba`). The stacks were never applied from this repository; existing deployments
+  keep their names through the module inputs (docs/landing-zone-adoption.md)
 - **Collection lab test** (`inventories/cpu-patch-test`, runbook): engine 0.6.4 instead of 0.6.1, package list with
   `zip` (0.6.4 stops `create_home` without it; collection 0.2.1 carries the fix), profile `2026-10_db19_linux`
   (19.32 -> 19.33 instead of 19.31 -> 19.32, which AutoUpgrade no longer serves); runbook with the Data Guard

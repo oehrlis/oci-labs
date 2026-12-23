@@ -1,21 +1,12 @@
-# OCI Hub Network - Terraform
+# OCI Hub Network - example stack
 
-Provisions a hub VCN with gateways, DRG, route tables, NSGs and subnets. Optional on-premises networks are
-routed via the DRG (see [site2site-vpn](../site2site-vpn/README.md)).
+> **Untested:** no `terraform apply` of this stack is documented yet. `terraform validate` passes.
 
-## What gets created
-
-- **Hub VCN** with DNS label `oradba`
-- **Gateways**: Internet, NAT, Service, DRG (for IPSec)
-- **DRG attachment** to the hub VCN
-- **Route tables**: public (IGW) and private (NAT, Service Gateway)
-- **NSGs**: bastion (SSH) and database (Oracle Net 1521-1522), ingress only from `onprem_cidrs`
-- **Subnets**: public (`10.0.0.0/24`) and private (`10.0.1.0/24`)
-
-## On-premises routing
-
-`onprem_cidrs` (default `[]`) adds one DRG route per CIDR to both route tables and one SSH and one Oracle Net
-ingress rule per CIDR to the NSGs. With the empty default no on-premises route or rule exists.
+Thin example around [modules/naming](../../modules/naming/README.md) and
+[modules/hub_network](../../modules/hub_network/README.md): hub VCN with Internet, NAT and Service Gateway, DRG,
+route tables, NSGs and a public and a private subnet. Names follow the OCI naming rule: `eu-zurich-1`, `lab`, `hub`
+give `vcn-zrh-lab-hub-01`, `sn-zrh-lab-hub-public-01`. On-premises networks in `onprem_cidrs` are routed via the
+DRG (see [site2site-vpn](../site2site-vpn/README.md)).
 
 ## Usage
 

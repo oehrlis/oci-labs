@@ -1,14 +1,11 @@
-# OCI Landing Zone - Terraform
+# OCI Landing Zone - example stack
 
-Provisions the base tenancy foundation for the lab tenant: compartments, IAM groups and policies, tag namespace.
-Design and naming: [docs/landing-zone.md](../../../docs/landing-zone.md).
+> **Untested:** no `terraform apply` of this stack is documented yet. `terraform validate` passes.
 
-## What gets created
-
-- **Compartments**: root (enclosing), security, network, labs (+ compute, database, sandbox), demo
-- **IAM groups**: admins, network-admins, security-admins, labs-admins, readonly
-- **IAM policies**: per group and compartment
-- **Tag namespace and tags**: `tns-<org>-labs` with project, env, stack, owner, managed
+Thin example around [modules/landing_zone](../../modules/landing_zone/README.md): compartments, IAM groups and
+policies, tag namespace. Walkthrough from an empty tenancy to the VPN tunnel:
+[docs/landing-zone.md](../../../docs/landing-zone.md). Adopting existing resources:
+[docs/landing-zone-adoption.md](../../../docs/landing-zone-adoption.md).
 
 ## Usage
 
@@ -18,5 +15,5 @@ cp terraform.tfvars.example terraform.tfvars   # git-ignored, fill in tenancy va
 terraform init
 terraform plan
 terraform apply
-terraform output compartment_ids               # needed by hub-network and site2site-vpn
+terraform output compartment_ids               # network compartment for hub-network and site2site-vpn
 ```

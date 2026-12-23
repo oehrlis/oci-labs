@@ -1,7 +1,11 @@
-# OCI Site2Site VPN - Terraform
+# OCI Site-to-Site VPN - example stack
 
-Provisions an IPSec Site2Site VPN (IKEv2, static routing) between the hub DRG and an on-premises IPSec router.
-Parameters, operation and troubleshooting: [docs/site2site-vpn.md](../../../docs/site2site-vpn.md).
+> **Untested:** no `terraform apply` of this stack is documented yet. `terraform validate` passes.
+
+Thin example around [modules/naming](../../modules/naming/README.md) and
+[modules/site2site_vpn](../../modules/site2site_vpn/README.md): CPE and IPSec connection (IKEv2, static routing)
+with two tunnels between the hub DRG and an on-premises IPSec router. Parameters, operation and troubleshooting:
+[docs/site2site-vpn.md](../../../docs/site2site-vpn.md).
 
 ```text
 On-premises network (onprem_cidrs)
@@ -9,12 +13,6 @@ On-premises network (onprem_cidrs)
 OCI DRG
     <-> Hub VCN (10.0.0.0/16)
 ```
-
-## What gets created
-
-- **CPE** - customer premises equipment object for the on-premises router (`cpe_ip_address`)
-- **IPSec connection** with two redundant tunnels
-- **Tunnel configuration** - IKEv2, static routing, PFS enabled, OCI default crypto parameters
 
 ## Usage
 
@@ -29,11 +27,7 @@ export TF_VAR_shared_secret="$(op read "op://<vault>/<item>/password")"
 terraform init
 terraform plan
 terraform apply
-terraform output tunnel1_ip
-terraform output tunnel2_ip
+terraform output router_config                 # peers, local and remote networks for the router
 ```
 
-## After apply
-
-Configure the on-premises router with the two OCI tunnel IPs, the same pre-shared key, the OCI CIDRs as remote
-networks (`oci_cidrs`) and the on-premises CIDRs as local networks (`onprem_cidrs`).
+The pre-shared key is stored in the Terraform state in clear text - keep the state private and encrypted.

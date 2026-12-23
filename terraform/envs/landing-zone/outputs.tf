@@ -4,10 +4,10 @@
 # Name.......: outputs.tf
 # Author.....: Stefan Oehrli (oes) stefan.oehrli@oradba.ch
 # Editor.....: Stefan Oehrli
-# Date.......: 2026.03.17
-# Version....: 0.2.4
-# Purpose....: Outputs: compartment OCIDs, IAM group IDs and tag namespace ID
-#              for consumption by downstream stacks (network, vpn).
+# Date.......: 2026.12.23
+# Version....: 0.3.0
+# Purpose....: Outputs: compartment and group OCIDs and the tag namespace for
+#              the downstream stacks (hub-network, site2site-vpn).
 # Notes......: --
 # Reference..: https://github.com/oehrlis/oci-labs
 # License....: Apache License Version 2.0, January 2004 as shown
@@ -15,30 +15,23 @@
 # ------------------------------------------------------------------------------
 
 output "compartment_ids" {
-  description = "Map of compartment names to OCIDs"
-  value = {
-    root          = var.create_enclosing_compartment ? oci_identity_compartment.root[0].id : var.tenancy_ocid
-    security      = oci_identity_compartment.security.id
-    network       = oci_identity_compartment.network.id
-    labs          = oci_identity_compartment.labs.id
-    labs_compute  = oci_identity_compartment.labs_compute.id
-    labs_database = oci_identity_compartment.labs_database.id
-    labs_sandbox  = oci_identity_compartment.labs_sandbox.id
-    demo          = oci_identity_compartment.demo.id
-  }
+  description = "Map of compartment keys to OCIDs"
+  value       = module.landing_zone.compartment_ids
 }
 
 output "group_ids" {
-  description = "Map of group names to OCIDs"
-  value = {
-    admins          = oci_identity_group.admins.id
-    network_admins  = oci_identity_group.network_admins.id
-    security_admins = oci_identity_group.security_admins.id
-    labs_admins     = oci_identity_group.labs_admins.id
-    readonly        = oci_identity_group.readonly.id
-  }
+  description = "Map of group keys to OCIDs"
+  value       = module.landing_zone.group_ids
 }
 
 output "tag_namespace_id" {
-  value = oci_identity_tag_namespace.oradba.id
+  description = "OCID of the tag namespace"
+  value       = module.landing_zone.tag_namespace_id
 }
+
+output "names" {
+  description = "Effective display names"
+  value       = module.landing_zone.names
+}
+
+# --- EOF ----------------------------------------------------------------------

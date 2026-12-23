@@ -14,7 +14,7 @@
 # ------------------------------------------------------------------------------
 
 terraform {
-  required_version = ">= 1.3.0"
+  required_version = ">= 1.9.0" # naming module
   required_providers {
     oci = {
       source  = "oracle/oci"

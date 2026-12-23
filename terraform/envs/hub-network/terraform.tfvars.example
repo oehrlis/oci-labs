@@ -3,7 +3,7 @@ user_ocid        = "ocid1.user.oc1..xxx"
 fingerprint      = "xx:xx:xx:xx"
 private_key_path = "~/.oci/your-key.pem"
 region           = "eu-zurich-1"
-region_code      = "chzh"
+environment_code = "lab" # names: vcn-zrh-lab-hub-01
 org              = "oradba"
 owner            = "owner@example.com"
 

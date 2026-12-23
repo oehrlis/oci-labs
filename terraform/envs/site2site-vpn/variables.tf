@@ -40,10 +40,16 @@ variable "region" {
   default     = "eu-zurich-1"
 }
 
-variable "region_code" {
-  description = "Short region code for resource naming"
+variable "environment_code" {
+  description = "Environment code in resource names: lab, ws, dev, test or prod"
   type        = string
-  default     = "chzh"
+  default     = "lab"
+}
+
+variable "stack_code" {
+  description = "Stack code in resource names; the VPN uses the one of the hub"
+  type        = string
+  default     = "hub"
 }
 
 variable "org" {

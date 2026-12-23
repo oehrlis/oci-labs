@@ -4,83 +4,46 @@
 # Name.......: main.tf
 # Author.....: Stefan Oehrli (oes) stefan.oehrli@oradba.ch
 # Editor.....: Stefan Oehrli
-# Date.......: 2026.03.17
-# Version....: 0.2.4
-# Purpose....: IPSec VPN connection (IKEv2, static routing) between OCI DRG and
-#              an on-premises CPE with two redundant tunnels.
-# Notes......: --
+# Date.......: 2026.12.23
+# Version....: 0.3.0
+# Purpose....: Example stack: IPSec Site-to-Site VPN (IKEv2, static routing)
+#              between the hub DRG and an on-premises CPE via the naming and
+#              site2site_vpn modules.
+# Notes......: Thin example - all logic lives in modules/site2site_vpn. The
+#              name core is the one of the hub (cpe-zrh-lab-hub-onprem-01).
+#              Pre-shared key only via TF_VAR_shared_secret.
 # Reference..: https://github.com/oehrlis/oci-labs
 # License....: Apache License Version 2.0, January 2004 as shown
 #              at http://www.apache.org/licenses/
 # ------------------------------------------------------------------------------
 
-# Customer Premises Equipment - the on-premises IPSec router
-resource "oci_core_cpe" "onprem" {
-  compartment_id = var.network_compartment_id
-  display_name   = "cpe-${local.name}-onprem-01"
-  ip_address     = var.cpe_ip_address
-  freeform_tags  = local.common_tags
+module "naming" {
+  source = "../../modules/naming"
 
-  # Generic CPE vendor shape - OCI derives the IKE configuration from it
-  cpe_device_shape_id = data.oci_core_cpe_device_shapes.all.cpe_device_shapes[0].cpe_device_shape_id
+  name_scheme      = "oci"
+  region_key       = var.region
+  environment_code = var.environment_code
+  stack_code       = var.stack_code
 }
 
-# IPSec Connection
-resource "oci_core_ipsec" "onprem" {
-  compartment_id = var.network_compartment_id
-  cpe_id         = oci_core_cpe.onprem.id
-  drg_id         = var.drg_id
-  display_name   = "ipsec-${local.name}-onprem-01"
-  freeform_tags  = local.common_tags
+module "site2site_vpn" {
+  source = "../../modules/site2site_vpn"
 
-  static_routes = var.onprem_cidrs
+  compartment_ocid = var.network_compartment_id
+  drg_id           = var.drg_id
+  name_core        = module.naming.lab_name_core
+  cpe_ip_address   = var.cpe_ip_address
+  onprem_cidrs     = var.onprem_cidrs
+  oci_cidrs        = var.oci_cidrs
+  shared_secret    = var.shared_secret
 
-  # Use IKEv2
-  cpe_local_identifier      = var.cpe_ip_address
-  cpe_local_identifier_type = "IP_ADDRESS"
-}
-
-# IPSec Tunnel 1 configuration
-resource "oci_core_ipsec_connection_tunnel_management" "tunnel1" {
-  ipsec_id  = oci_core_ipsec.onprem.id
-  tunnel_id = data.oci_core_ipsec_connection_tunnels.onprem.ip_sec_connection_tunnels[0].id
-
-  display_name  = "ipsec-${local.name}-onprem-t1"
-  routing       = "STATIC"
-  ike_version   = "V2"
-  shared_secret = var.shared_secret
-
-  phase_one_details {
-    is_custom_phase_one_config = false
-  }
-  phase_two_details {
-    is_custom_phase_two_config = false
-    is_pfs_enabled             = true
+  freeform_tags = {
+    project = "${var.org}-labs"
+    owner   = var.owner
+    env     = var.environment_code
+    stack   = var.stack_code
+    managed = "terraform"
   }
 }
 
-# IPSec Tunnel 2 configuration (redundant)
-resource "oci_core_ipsec_connection_tunnel_management" "tunnel2" {
-  ipsec_id  = oci_core_ipsec.onprem.id
-  tunnel_id = data.oci_core_ipsec_connection_tunnels.onprem.ip_sec_connection_tunnels[1].id
-
-  display_name  = "ipsec-${local.name}-onprem-t2"
-  routing       = "STATIC"
-  ike_version   = "V2"
-  shared_secret = var.shared_secret
-
-  phase_one_details {
-    is_custom_phase_one_config = false
-  }
-  phase_two_details {
-    is_custom_phase_two_config = false
-    is_pfs_enabled             = true
-  }
-}
-
-# Data sources
-data "oci_core_cpe_device_shapes" "all" {}
-
-data "oci_core_ipsec_connection_tunnels" "onprem" {
-  ipsec_id = oci_core_ipsec.onprem.id
-}
+# --- EOF ----------------------------------------------------------------------
