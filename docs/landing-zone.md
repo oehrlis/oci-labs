@@ -36,7 +36,16 @@ DRG  drg-zrh-lab-hub-01                        cmp-<org>-network
 - An on-premises IPSec router with a fixed public IPv4 address
 - An address plan without overlaps: hub VCN, lab VCNs and every on-premises network must be disjoint
 
-### 1. Landing zone
+The sections below run in this order:
+
+1. [Landing zone](#landing-zone) - compartments, groups, policies, tags
+2. [Hub network](#hub-network) - VCN, gateways, DRG, subnets, NSGs
+3. [Site-to-Site VPN](#site-to-site-vpn) - CPE, IPSec connection, two tunnels
+4. [On-premises router](#on-premises-router) - the other end of both tunnels
+5. [Check the tunnels](#check-the-tunnels) - both tunnels UP, database and SSH reachable
+6. [Lab VCNs](#lab-vcns) - attach lab stacks to the hub DRG
+
+### Landing zone
 
 ```bash
 cd terraform/envs/landing-zone
@@ -50,7 +59,7 @@ terraform output compartment_ids                 # "network" is the input of the
 Then assign users to the groups in the console (Identity - Domains - Users). Terraform does not manage
 membership, and the OCI defaults (`Administrators`, `Tenant Admin Policy`) stay untouched.
 
-### 2. Hub network
+### Hub network
 
 ```bash
 cd ../hub-network
@@ -62,9 +71,9 @@ terraform output drg_id
 ```
 
 With `onprem_cidrs = []` no route to on-premises and no NSG ingress exists; set the real on-premises networks
-before step 3 or together with it.
+before the Site-to-Site VPN step or together with it.
 
-### 3. Site-to-Site VPN
+### Site-to-Site VPN
 
 ```bash
 cd ../site2site-vpn
@@ -76,13 +85,13 @@ terraform apply
 terraform output router_config                   # peers, local and remote networks
 ```
 
-### 4. On-premises router
+### On-premises router
 
 Configure two route-based IPSec tunnels to the two peers of `router_config` with the same pre-shared key, IKEv2 and
 the parameters in [site2site-vpn.md](site2site-vpn.md#tunnel-parameters). Local networks are `onprem_cidrs`,
 remote networks `oci_cidrs` (hub VCN plus every lab VCN that should be reachable).
 
-### 5. Check
+### Check the tunnels
 
 ```bash
 oci network ip-sec-tunnel list --ipsc-id "$(terraform output -raw ipsec_id)" \
@@ -92,7 +101,7 @@ oci network ip-sec-tunnel list --ipsc-id "$(terraform output -raw ipsec_id)" \
 A host in the private hub subnet with the database NSG answers on 1521 from an on-premises address; SSH to a host
 with the bastion NSG works from on-premises. Troubleshooting: [site2site-vpn.md](site2site-vpn.md#troubleshooting).
 
-### 6. Lab VCNs
+### Lab VCNs
 
 A lab stack attaches its VCN to the hub DRG through the [network module](../terraform/modules/network/README.md)
 (`drg_id`, `home_cidrs` = on-premises networks). Add the lab CIDR to `oci_cidrs` and to the remote networks of the
