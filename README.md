@@ -24,9 +24,10 @@ See the [lab architecture overview](https://github.com/oehrlis/oradba-labs/blob/
 
 ## Layout
 
-- `terraform/modules/` - generic building blocks (network, naming, database host, Windows AD, IAM MFA)
+- `terraform/modules/` - generic building blocks (network, naming, database host, Windows AD, IAM MFA, and for the
+  tenancy `landing_zone`, `hub_network`, `site2site_vpn`)
 - `terraform/envs/` - lab stacks composed from the modules (`core`, `cpu-patch-test`, `ad-cmu-test`, `mfa_oma_setup`)
-  plus the tenancy stacks `landing-zone`, `hub-network`, `site2site-vpn` ([docs/landing-zone.md](docs/landing-zone.md))
+  plus the thin tenancy examples `landing-zone`, `hub-network`, `site2site-vpn` ([docs/landing-zone.md](docs/landing-zone.md))
 - `ansible/` - roles and playbooks that install and configure the lab hosts
 - `docs/` - architecture, naming concept and per-lab runbooks
 - `tools/` - helper scripts and the git hooks

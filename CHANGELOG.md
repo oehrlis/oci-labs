@@ -30,6 +30,9 @@ versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **docs/landing-zone-adoption.md**: adoption of existing resources - procedure with the acceptance condition
   "`terraform plan` shows no change", address tables per module, `moved` examples, the inputs that reproduce the
   former `chzh` names and descriptions, pitfalls (DNS labels, policy statements, tags, CPE shape)
+- **README per module** for `landing_zone`, `hub_network`, `site2site_vpn`: resources with default name and address,
+  inputs, outputs, example, limits; secret handling of the VPN module. All marked untested until an apply is
+  documented
 - **naming module**: region `uk-london-1` -> `lhr`, environment `ws` in the `oci` scheme, new outputs
   `region_code`, `resource_codes` (resource type -> code, e.g. `subnet` = `sn`, `bucket` = `bkt`) and
   `environment_codes` (oci -> legacy). `lab_name_core` and the legacy scheme are unchanged - no existing stack
@@ -55,6 +58,9 @@ versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- **docs/landing-zone.md**: flow from an empty tenancy to the VPN tunnel (prerequisites, three stacks, router,
+  check, lab VCNs, state, teardown), costs and limits; marked untested. **docs/site2site-vpn.md** points to the
+  modules, `terraform output router_config` replaces the invalid two-name `terraform output` call
 - **docs/namingconcept.md** is the one detailed naming reference: workload pattern
   `{resource}-{region}-{env}-{stack}-{component}-{nn}` with the official region keys (`zrh`, `fra`, `iad`, `lhr`)
   and the environments `lab`, `ws`, `dev`, `test`, `prod`; landing zone pattern `{resource}-{org}-{purpose}` for

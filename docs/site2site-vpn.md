@@ -1,8 +1,13 @@
 # OCI Site2Site VPN
 
-IPSec Site2Site VPN between an on-premises network and the hub DRG of the lab tenant. Terraform:
-`terraform/envs/site2site-vpn`; the hub network is `terraform/envs/hub-network`. The configuration of the
-on-premises router is vendor specific and not part of this repository.
+> **Untested:** no `terraform apply` of the VPN module is documented yet; the parameters below are those of the
+> former stack.
+
+IPSec Site2Site VPN between an on-premises network and the hub DRG of the lab tenant. Terraform: module
+[site2site_vpn](../terraform/modules/site2site_vpn/README.md), example stack `terraform/envs/site2site-vpn`; the
+hub network is the module [hub_network](../terraform/modules/hub_network/README.md). The whole flow from an empty
+tenancy is in [landing-zone.md](landing-zone.md). The configuration of the on-premises router is vendor specific
+and not part of this repository.
 
 ```text
 On-premises network (onprem_cidrs)
@@ -37,7 +42,7 @@ OCI always provisions two tunnels for redundancy. Both are configured with the O
 ```bash
 cd terraform/envs/site2site-vpn
 export TF_VAR_shared_secret="$(op read "op://<vault>/<item>/password")"
-terraform output tunnel1_ip tunnel2_ip       # OCI VPN endpoints for the router
+terraform output router_config               # OCI VPN endpoints, local and remote networks for the router
 ```
 
 Tunnel state:
