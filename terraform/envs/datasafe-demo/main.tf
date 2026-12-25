@@ -414,6 +414,9 @@ locals {
       vars = merge({
         ansible_user               = "opc"
         ansible_python_interpreter = var.ansible_python_interpreter
+        # Give up on a silent SSH channel after 2 min (15 s x 8) instead of hanging; the Bastion tunnel
+        # (127.0.0.1) is the hop this covers. Playbook vars override it with the same values.
+        ansible_ssh_common_args    = "-o ServerAliveInterval=15 -o ServerAliveCountMax=8"
         oradb_cdb19_name           = var.cdb19_name
         oradb_cdb19_pdbs           = var.cdb19_pdbs
         oradb_cdb26_name           = var.cdb26_name

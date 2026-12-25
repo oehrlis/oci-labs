@@ -58,6 +58,11 @@ versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- **SSH keepalive in the Ansible inventory**: the generated inventories of `cpu-patch-test`, `cpu-patch-26ai`,
+  `cpu-patch-wls` and `datasafe-demo` set `ansible_ssh_common_args` with `ServerAliveInterval=15` and
+  `ServerAliveCountMax=8`, so a dead Bastion tunnel aborts a run after 2 min instead of hanging. The collection
+  inventory (`cpu_patch_hosts.yml`) had 60 s x 30 (30 min) and now uses the same values. The playbooks already
+  carried them as play vars; the inventory now covers ad-hoc and collection runs too
 - **docs/landing-zone.md**: flow from an empty tenancy to the VPN tunnel (prerequisites, three stacks, router,
   check, lab VCNs, state, teardown), costs and limits; marked untested. **docs/site2site-vpn.md** points to the
   modules, `terraform output router_config` replaces the invalid two-name `terraform output` call
